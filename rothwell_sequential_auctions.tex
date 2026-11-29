@@ -1,0 +1,818 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+
+\title{Sequential Second-Price Auctions with Long-Lived Buyers\\ and a Short-Lived Fringe}
+\author{Kyle D. Rothwell}
+\date{Draft v16 --- November 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study sequential second-price auctions in which forward-looking, long-lived buyers with persistent values compete alongside a fringe of short-lived bidders whose number changes from one auction to the next. With a single long-lived buyer the problem is a finite-horizon search problem: the bid is the buyer's value minus his discounted continuation value, it is independent of current competition, and the outcome is dynamically efficient. With two or more long-lived buyers these properties fail, for one reason: it matters \emph{whom} a buyer loses to. Losing to a long-lived rival removes that rival from future auctions; losing to a fringe bidder does not. In the two-auction game there is exactly one symmetric equilibrium in strictly increasing, differentiable strategies, and its bid is the solution of a differential equation confined to a band between the two corresponding shading levels. The equation has a continuum of solutions through the origin, and the equilibrium is selected by a condition at the top of the type space: the highest type can only tie with the fringe. The equilibrium bid has unbounded slope at the top, is strictly increasing in the current number of fringe bidders, and lies strictly below the average efficient cutoff, so long-lived buyers win too rarely against the fringe. The solutions of the differential equation that lie above the equilibrium are not spurious: each ends on the upper edge of the band, and it is the equilibrium of the continuation game reached when that end point becomes a public upper bound on long-lived values. We use this to construct the equilibrium of the three-auction game when the winning bid, and whether the winner is long-lived, are announced: a buyer who loses at the margin re-enters as the highest type of a continuation game, and single crossing follows from the fact that continuation values, being best-response values, have slope at most one in a buyer's own value. For two long-lived buyers and a log-concave distribution function the construction is complete; for more buyers it is conditional on a ranking and a slope bound for continuation payoffs that we do not prove. Uniqueness is established within strictly increasing, differentiable strategies throughout; we do not rule out equilibria outside that class.
+\end{abstract}
+
+\section{Introduction}
+
+Many goods are sold through sequences of auctions for close substitutes: consumer goods on online platforms, procurement contracts, advertising impressions, and blockspace. A bidder who wants one unit and loses today can bid again tomorrow. That option has value, and a rational bidder subtracts it from today's bid. This bid shading is the central object of the literature on sequential auctions.
+
+That literature has two branches. In the first, a fixed group of long-lived buyers competes for a fixed number of objects \citep{weber1983, milgromweber2000}. A buyer who loses knows the winner leaves, so his continuation value reflects weaker future competition. In the second, a buyer faces a stream of auctions against competition he takes as given, and the problem is one of search \citep{zeithammer2006, coeylarsenplatt2020, backuslewis2025}. A buyer who loses faces the same market tomorrow.
+
+Real markets mix the two. A few persistent bidders meet repeatedly, alongside many others who appear once. This paper puts both in one model: $K$ long-lived buyers with persistent private values and unit demand, and $n_t$ short-lived fringe bidders in auction $t$, where the path $(n_T,\dots,n_1)$ is deterministic and known. $K = 1$ is the search model. $n_t = 0$ is Weber's model.
+
+Section~\ref{sec:model} treats $K=1$ as a benchmark. The results there are mostly known in spirit and are kept short: the bid is $b_t(v) = v - \delta V_{t-1}(v)$, it is independent of current competition $n_t$ (Corollary~\ref{cor:bids}), and the allocation is dynamically efficient (Proposition~\ref{prop:eff}). Both properties fail once there is a second long-lived buyer. Appendix~\ref{sec:limit} collects further properties of the benchmark, on bid paths toward the deadline and long horizons.
+
+Section~\ref{sec:game} contains the main results, for $K \ge 2$ and two auctions.
+\begin{enumerate}
+\item \textbf{Two continuation values.} A marginal increase in the bid converts two kinds of losses into wins: losses to a long-lived rival, after which the buyer would have faced one rival fewer, and losses to the fringe, after which all rivals remain. The first is worth more, so the buyer shades more against it. The equilibrium bid is confined to a band $L(v) < \beta(v) < U(v)$ between the two shading levels and solves a differential equation (Theorem~\ref{thm:eq}).
+\item \textbf{Selection at the top.} The differential equation has a continuum of increasing solutions through the origin, each of which is immune to mimicking deviations. Exactly one is an equilibrium. The highest type ties with a long-lived rival with probability zero, so his bid must be optimal against the fringe alone: $\beta(1) = U(1)$. The equilibrium reaches the upper edge of the band with unbounded slope, $U(v) - \beta(v) \sim \sqrt{2\kappa(1-v)}$ (Proposition~\ref{prop:top}).
+\item \textbf{Weights.} For low types the bid is a weighted average of the two shading levels with weights $(K-1) : n_2$, the odds that the marginal competitor is long-lived rather than fringe (Proposition~\ref{prop:weights}).
+\item \textbf{Current competition matters.} Unlike the $K=1$ case, the bid is strictly increasing in the current number of fringe bidders (Proposition~\ref{prop:n}).
+\item \textbf{Inefficiency.} The efficient cutoff depends on the runner-up's value, which a sealed bid cannot condition on, and the equilibrium bid lies strictly below the conditional mean of that cutoff (Proposition~\ref{prop:ineff}).
+\end{enumerate}
+Section~\ref{sec:longer} extends the analysis to three auctions. The solutions of the differential equation that lie above the equilibrium of Theorem~\ref{thm:eq} are the equilibria of continuation games in which an upper bound on long-lived values is public (Corollary~\ref{cor:trunc}), and these equilibria move with the bound in a controlled way (Lemma~\ref{lem:bound}). When the winning bid and the type of the winner are announced, a buyer who loses at the margin re-enters as the highest type of a continuation game. We derive the necessary conditions for equilibrium (Proposition~\ref{prop:three}) and show they are sufficient (Theorem~\ref{thm:three}). For two long-lived buyers and log-concave $F$ every hypothesis is verified (Corollary~\ref{cor:k2}); for three or more, a ranking of top-type payoffs and a bound on their slope are assumed, and the three-auction result is conditional on them. The argument is the same at every stage, which suggests a recursive characterization for any horizon; we do not carry out that induction.
+
+Two limits on these results should be stated at the outset. First, every uniqueness claim is within the class of symmetric equilibria in strictly increasing, differentiable bidding strategies, and in the three-auction game with continuation play as in Corollary~\ref{cor:trunc}. The restriction is what the method requires: the equilibrium is characterized through a first-order condition, which needs a differentiable inverse bid. Throughout, a differentiable strategy means one that is continuous on $[0,1]$ and differentiable on $(0,1)$; the slope may be unbounded at the top, and in equilibrium it is. It is the class in which sequential auctions with persistent values are usually solved, but we have no argument that equilibria must lie in it, and we do not rule out non-monotone, non-differentiable or mixed equilibria. Existence does not depend on the restriction: the strategy we construct is a best response among all bids. Second, log-concavity of $F$ is used in exactly one place, the comparison of continuation equilibria across bounds in Lemma~\ref{lem:bound}, and the two-auction results do not need it. The condition is on the distribution function ($F/f$ nondecreasing), which is weaker than log-concavity of the density.
+
+\section{Related Literature}
+
+\textbf{Sequential auctions with a fixed set of bidders.} \citet{weber1983} and \citet{milgromweber2000} characterize equilibrium in sequential auctions of identical objects to unit-demand bidders; see \citet[Ch.~15]{krishna2010}. \citet{jeitschko1999} adds stochastic supply, and \citet{kittsteiner2004} let valuations decline from one auction to the next, which covers discounting. Our model reduces to this class when there is no fringe.
+
+\textbf{Forward-looking bidding with changing populations.} \citet{engelbrecht1994} studies sequential auctions of stochastically equivalent objects. \citet{zeithammer2006} models forward-looking bidders who shade in response to upcoming auctions in a stationary environment. \citet{said2011} establishes a symmetric Markov equilibrium with randomly arriving buyers and non-persistent values, and \citet{said2012} studies efficient and revenue-maximizing mechanisms with dynamic populations. \citet{ban2025} analyzes an infinite sequence of first-price auctions with persistent values and Poisson arrivals, in steady state and with symmetric bidders, and \citet{banlavi2021} study option values in sequential second-price auctions with unit-demand bidders and time-varying valuations under complete information. \citet{backuslewis2025} and \citet{hendrickssorensen2018} build empirical frameworks on the shading logic, and \citet{jofrebonet2003} estimate a dynamic auction game in procurement. To our knowledge none of these combines long-lived strategic buyers with a short-lived fringe on a finite horizon, which is what generates the two continuation values studied here.
+
+\textbf{Mixed populations.} The closest structure to ours is the overlapping-generations model of \citet{zeithammer2007}, in which bidders live for two periods: the young shade their bids and the old, who are in their last auction, bid their values. That paper has two valuation types, obtains a closed-form shading amount, and focuses on the seller's supply decision and learning from prices. \citet{lavisegev2014} study sequential auctions with dynamic arrivals under undominated strategies and bound the efficiency loss without distributional assumptions. \citet{xu2011} studies a single object that is re-auctioned to the original bidders and $m$ new arrivals if it fails to meet the reserve in the first period; first-period bidding there is a threshold participation decision with truthful bids, driven by the reserve-price path. None of these characterizes Bayesian equilibrium bidding with a continuum of types when a buyer may lose either to a rival who then leaves or to one who was never going to stay.
+
+\textbf{Disclosure between auctions.} Our three-auction analysis assumes that the winning bid is announced after each auction and losing bids are not. Winning-bid announcement is a standard specification: \citet{milgromweber2000} analyze sequential first-price auctions with it, \citet{rosato2023} adopts it for sequential auctions with loss-averse bidders and compares it with no announcement, and \citet{cason2011} call it the incomplete information revelation policy and test it against full revelation in the laboratory. In the first two of these the auctions are first-price, so the winning bid is also the price. In a second-price auction the two differ, and the rule we study discloses the winning bid and not the price; we also assume that it is announced whether the winner is long-lived, which tells the remaining buyers how many of them are left. We adopt this rule because it is the one under which every continuation game has a public bound and no remaining buyer's value is revealed; Section~\ref{sec:longer} discusses what changes when only the price is announced. What is announced matters. \citet{jeitschko1998} shows that announcing the winning bid changes beliefs and strategies even with unit demand when valuations are discrete, \citet{azacis2020} compares five disclosure rules in a two-object first-price setting, and \citet{cai2007} show that when all bids are revealed no symmetric pure-strategy equilibrium exists in sequential sealed-bid auctions with persistent values, because a bidder who will return has an incentive to conceal his value. Announcing only the winning bid avoids that problem, since the winner leaves. In the fixed-population model the bound that a winning bid reveals does not change subsequent equilibrium bids. Here it does: it selects which solution of the differential equation is played in the continuation (Corollary~\ref{cor:trunc}).
+
+\textbf{Search and deadlines.} With a single long-lived buyer the problem coincides with sequential price search \citep{mccall1970, lippmanmccall1976}: the bid is a reservation price. \citet{coeylarsenplatt2020} study buyers with deadlines who search across auctions and posted prices.
+
+\textbf{Dynamic efficiency.} Proposition~\ref{prop:eff} is an instance of the dynamic pivot logic of \citet{bergemann2010}. \citet{said2012} characterizes efficient mechanisms with dynamic populations; Proposition~\ref{prop:ineff} shows how the sealed-bid sequential format falls short of efficiency here.
+
+\section{The Single-Buyer Benchmark}\label{sec:model}
+
+This section treats the case $K = 1$. There are $T$ second-price sealed-bid auctions for identical objects, held one per period. Periods are indexed by the number of auctions remaining, so the auctions occur in the order $t = T, T-1, \dots, 1$, and $t=1$ is the deadline. A single long-lived \emph{buyer} has unit demand, a private value $v \in [0,1]$ that is fixed across auctions, and discount factor $\delta \in (0,1]$. If he wins auction $t$ at price $p$ his payoff is $v - p$ and he leaves; if he loses he continues to auction $t-1$. The payoff from never winning is zero.
+
+In auction $t$ the buyer faces $n_t \geq 1$ \emph{rivals}. Rivals are short-lived: each is present for one auction only. Rival values are i.i.d.\ draws from a distribution $F$ on $[0,1]$ with continuous density $f > 0$ on $(0,1)$, independent across auctions and of $v$. The sequence $(n_T,\dots,n_1)$ is deterministic and known to the buyer. Since a rival has no future, bidding his value is weakly dominant for him, and we assume rivals do so. Let $Y_t$ denote the highest rival value in auction $t$, with distribution $G_t = F^{n_t}$ and density $g_t$, and define
+\[
+\Phi_t(b) = \int_0^b G_t(y)\,dy .
+\]
+Under the uniform distribution, $\Phi_t(b) = b^{n_t+1}/(n_t+1)$.
+
+A buyer who bids $b$ in auction $t$ wins if $Y_t < b$ and pays $Y_t$. Let $V_t(v)$ be his value with $t$ auctions remaining. Then $V_0 \equiv 0$ and
+\begin{equation}\label{eq:bellman}
+V_t(v) = \max_{b \in [0,1]} \left\{ \int_0^b (v-y)\,dG_t(y) + \bigl(1-G_t(b)\bigr)\,\delta V_{t-1}(v) \right\}, \qquad t = 1,\dots,T.
+\end{equation}
+The second term is what distinguishes sequential bidding from a one-shot entry decision: a losing bidder keeps his continuation value.
+
+\subsection{Optimal bidding}\label{sec:bid}
+
+\begin{lemma}\label{lem:bounds}
+$0 \le V_t(v) \le v$ for all $t$ and $v$.
+\end{lemma}
+\begin{proof}
+Bidding zero in every auction yields zero, so $V_t \ge 0$. Every realized payoff is either zero or $\delta^k (v - y)$ for some $k \ge 0$ and $y \ge 0$, hence at most $v$.
+\end{proof}
+
+\begin{proposition}[Optimal bid]\label{prop:bid}
+For every $t \ge 1$ and $v \in [0,1]$ the unique optimal bid is
+\begin{equation}\label{eq:bid}
+b_t(v) = v - \delta V_{t-1}(v) \in [0,v],
+\end{equation}
+and the value function satisfies
+\begin{equation}\label{eq:value}
+V_t(v) = \delta V_{t-1}(v) + \Phi_t\bigl(b_t(v)\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write $c = \delta V_{t-1}(v)$, so $0 \le c \le v$ by Lemma~\ref{lem:bounds}. The objective in \eqref{eq:bellman} is $J(b) = c + \int_0^b (v - c - y)\,dG_t(y)$, with $J'(b) = g_t(b)(v - c - b)$. Since $g_t > 0$ on $(0,1)$, $J$ is strictly increasing on $(0, v-c)$ and strictly decreasing on $(v-c, 1)$, so $b = v - c$ is the unique maximizer. Integrating by parts,
+\[
+\int_0^{v-c} (v - c - y)\,dG_t(y) = \Bigl[(v-c-y)G_t(y)\Bigr]_0^{v-c} + \int_0^{v-c} G_t(y)\,dy = \Phi_t(v-c),
+\]
+which gives \eqref{eq:value}.
+\end{proof}
+
+The buyer bids as if his value were $v - \delta V_{t-1}(v)$: his value net of what he gives up by winning now. In the final auction $b_1(v) = v$.
+
+\begin{proposition}[Structure of the value function]\label{prop:structure}
+For every $t \ge 1$:
+\begin{enumerate}
+\item[(i)] $V_t(v) = \E\bigl[\max\{\,v - Y_t,\ \delta V_{t-1}(v)\,\}\bigr]$.
+\item[(ii)] $V_t$ is convex and continuously differentiable, with
+\begin{equation}\label{eq:envelope}
+V_t'(v) = G_t(b_t(v)) + \delta\bigl(1 - G_t(b_t(v))\bigr)V_{t-1}'(v) = \sum_{s=1}^{t} \delta^{\,t-s}\, q_{t,s}(v),
+\end{equation}
+where $q_{t,s}(v) = G_s(b_s(v))\prod_{r=s+1}^{t}\bigl(1 - G_r(b_r(v))\bigr)$ is the probability that a buyer with $t$ auctions remaining wins in auction $s$.
+\item[(iii)] $0 \le V_t'(v) < 1$ for $v < 1$, and $b_t$ is strictly increasing on $[0,1)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Under the optimal bid the buyer wins exactly when $Y_t < v - \delta V_{t-1}(v)$, that is, when $v - Y_t > \delta V_{t-1}(v)$. His payoff is $v - Y_t$ in that event and $\delta V_{t-1}(v)$ otherwise, which is the maximum of the two.
+
+(ii) $V_0 \equiv 0$ is convex. If $V_{t-1}$ is convex then for each realization of $Y_t$ the map $v \mapsto \max\{v - Y_t, \delta V_{t-1}(v)\}$ is a maximum of convex functions, and the expectation of convex functions is convex. Differentiability and the first equality in \eqref{eq:envelope} follow by induction from differentiating \eqref{eq:value}, using $\Phi_t' = G_t$ and $b_t' = 1 - \delta V_{t-1}'$:
+\[
+V_t' = \delta V_{t-1}' + G_t(b_t)\bigl(1 - \delta V_{t-1}'\bigr).
+\]
+Iterating this recursion down to $V_0' = 0$ gives the sum.
+
+(iii) $V_1'(v) = G_1(v) \in [0,1)$ for $v<1$. If $V_{t-1}'(v) \in [0,1)$, then $V_t'(v)$ is bounded above by a weighted average of $1$ and $V_{t-1}'(v)$ with weight $G_t(b_t(v)) \le G_t(v) < 1$ on the former, so it lies in $[0,1)$. Then $b_t'(v) = 1 - \delta V_{t-1}'(v) > 0$.
+\end{proof}
+
+Part (i) is the search representation: against truthful rivals the auction is a random take-it-or-leave-it price $Y_t$, and $b_t(v)$ is the buyer's reservation price. Part (ii) is the envelope formula. A marginal increase in value is worth the discounted probability of eventually holding the good.
+
+\subsection{Efficiency}\label{sec:eff}
+
+Consider a planner who observes the values of all agents currently present and allocates each object to an agent present in that period to maximize expected discounted surplus. Let $S_t(v)$ be the planner's value with $t$ auctions remaining when the buyer is still present, and $R_t = \sum_{s=1}^{t}\delta^{\,t-s}\,\E[Y_s]$ her value when he is not.
+
+\begin{proposition}[Efficiency]\label{prop:eff}
+$V_t(v) = S_t(v) - R_t$ for all $t$ and $v$, and the buyer's optimal bidding implements the planner's allocation: the buyer receives object $t$ if and only if $Y_t \le b_t(v)$.
+\end{proposition}
+\begin{proof}
+With the buyer present, the planner gives object $t$ either to the buyer, for surplus $v + \delta R_{t-1}$, or to the highest-value rival, for $Y_t + \delta S_{t-1}(v)$; any other allocation is dominated. Hence $S_t(v) = \E[\max\{v + \delta R_{t-1},\ Y_t + \delta S_{t-1}(v)\}]$. Subtracting $R_t = \E[Y_t] + \delta R_{t-1}$ and writing $D_t = S_t - R_t$,
+\[
+D_t(v) = \E\bigl[\max\{\,v - Y_t,\ \delta D_{t-1}(v)\,\}\bigr], \qquad D_0 \equiv 0.
+\]
+This is the recursion of Proposition~\ref{prop:structure}(i), so $D_t = V_t$. The planner allocates to the buyer when $v - Y_t \ge \delta D_{t-1}(v) = \delta V_{t-1}(v)$, that is, when $Y_t \le b_t(v)$.
+\end{proof}
+
+\begin{remark}
+When the buyer loses an auction in which he has the highest value ($b_t(v) < Y_t < v$), the object goes to a lower-value rival. This is not a welfare loss. The buyer remains in the market, and the planner would also rather serve the rival now and the buyer later. Shading lowers the seller's revenue relative to a myopic buyer, but it does not distort the allocation.
+\end{remark}
+
+\subsection{Comparative statics}\label{sec:cs}
+
+Fix $v$ and define $\Gamma_t(c) = c + \Phi_t(v - c)$ for $c \in [0,v]$, so that $V_t(v) = \Gamma_t(\delta V_{t-1}(v))$. Since $\Gamma_t'(c) = 1 - G_t(v-c) \ge 0$, each $\Gamma_t$ is nondecreasing.
+
+\begin{proposition}[Comparative statics]\label{prop:cs}
+For every $t$ and $v$, $V_t(v)$ is
+\begin{enumerate}
+\item[(i)] nondecreasing in $\delta$;
+\item[(ii)] nonincreasing in $n_s$ for every $s \le t$;
+\item[(iii)] nondecreasing in the horizon: appending an additional auction after the last one weakly raises $V_t(v)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) By induction: if $V_{t-1}$ is nondecreasing in $\delta$ then so is $\delta V_{t-1}$, and $\Gamma_t$ is nondecreasing. (ii) Raising $n_s$ lowers $G_s = F^{n_s}$ pointwise and therefore lowers $\Phi_s$ and $V_s = \Gamma_s(\delta V_{s-1})$; the reduction propagates to $V_{s+1},\dots,V_t$ because each $\Gamma_r$ is nondecreasing. (iii) Appending an auction replaces the terminal condition $V_0 = 0$ with a nonnegative value, and monotonicity of the $\Gamma_r$ propagates the increase.
+\end{proof}
+
+\begin{corollary}[Bids]\label{cor:bids}
+The bid $b_t(v) = v - \delta V_{t-1}(v)$ is independent of current competition $n_t$, nondecreasing in future competition $n_s$ for each $s < t$, nonincreasing in $\delta$, and nonincreasing when the deadline is extended.
+\end{corollary}
+
+The irrelevance of $n_t$ is the dynamic counterpart of the dominant-strategy property of the static second-price auction. Current competition affects the probability of winning and the price paid, but not the bid. All strategic response to competition is forward-looking.
+
+\section{Long-Lived Buyers and a Short-Lived Fringe}\label{sec:game}
+
+\subsection{The two-auction game}
+
+There are two auctions, $t=2$ followed by $t=1$. $K \ge 2$ long-lived buyers with unit demand are present from the start; their values are i.i.d.\ draws from $F$, private and persistent. In auction $t$ there are also $n_t \ge 1$ short-lived fringe bidders with values drawn i.i.d.\ from $F$, fresh in each auction, who bid their values. A long-lived buyer who wins the first auction leaves. All buyers discount by $\delta \in (0,1]$. In this section we assume in addition that $f$ is continuously differentiable and strictly positive on $[0,1]$.
+
+In the last auction bidding one's value is weakly dominant for everyone, so nothing needs to be assumed about what is disclosed after the first auction. We look for a symmetric equilibrium in which long-lived buyers use a strictly increasing, differentiable strategy $\beta$ in the first auction: $\beta$ is continuous on $[0,1]$ and differentiable on $(0,1)$.
+
+Write $H = F^{K-1}$ for the distribution of the highest of a buyer's $K-1$ long-lived rivals, and recall $G_t = F^{n_t}$ and $\Phi_1(v) = \int_0^v G_1$. Define
+\[
+C_L(v) = \frac{\int_0^v F(z)^{K-2+n_1}\,dz}{F(v)^{K-2}}, \qquad
+C_F(v) = \frac{\int_0^v F(z)^{K-1+n_1}\,dz}{F(v)^{K-1}},
+\]
+and
+\[
+L(v) = v - \delta\,C_L(v), \qquad U(v) = v - \delta\,C_F(v).
+\]
+$C_L(v)$ is the expected last-auction payoff of a buyer with value $v$ after the highest rival, whose value is also $v$, has won and left: he faces $K-2$ rivals with values below $v$ and $n_1$ fringe bidders. $C_F(v)$ is his expected last-auction payoff when all $K-1$ rivals have values below $v$ and all remain. Since $F(z)/F(v) < 1$ for $z < v$, we have $0 < C_F(v) < C_L(v)$ and hence $L(v) < U(v)$ for $v > 0$. Under the uniform distribution,
+\[
+C_L(v) = \frac{v^{n_1+1}}{K-1+n_1}, \qquad C_F(v) = \frac{v^{n_1+1}}{K+n_1}.
+\]
+
+\begin{theorem}[Equilibrium]\label{thm:eq}
+The two-auction game has exactly one symmetric equilibrium in strictly increasing, differentiable first-auction strategies. Its strategy $\beta$ is the unique function on $[0,1]$ that satisfies
+\begin{equation}\label{eq:ode}
+\beta'(v) = \frac{(K-1)\,f(v)\,G_2(\beta(v))\,\bigl(\beta(v) - L(v)\bigr)}{F(v)\,g_2(\beta(v))\,\bigl(U(v) - \beta(v)\bigr)}, \qquad L(v) < \beta(v) < U(v), \qquad v \in (0,1),
+\end{equation}
+together with the terminal condition
+\begin{equation}\label{eq:terminal}
+\beta(1) = U(1) = 1 - \delta\,C_F(1).
+\end{equation}
+It has $\beta(0) = 0$. Under the uniform distribution \eqref{eq:ode} reads
+\[
+\beta'(v) = \frac{(K-1)\,\beta(v)\,\bigl(\beta(v) - L(v)\bigr)}{n_2\,v\,\bigl(U(v) - \beta(v)\bigr)} .
+\]
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: payoffs.} Let all rivals use a strictly increasing differentiable $\beta$ with $\beta(0)=0$. Consider a buyer with value $v$ who bids $\beta(x)$, $x \in [0,1]$. Let $y$ be the highest value among his long-lived rivals and $Z$ the highest fringe value in the first auction ($Z = Y_2$ in the notation of Section~\ref{sec:model}; we write $Z$ to keep it apart from $y$). Three things can happen.
+
+(a) $y < x$ and $Z < \beta(x)$: he wins and pays $\max\{\beta(y), Z\}$.
+
+(b) $y > x$ and $Z < \beta(y)$: the highest rival wins and leaves. In the last auction the buyer faces $K-2$ rivals with values i.i.d.\ $F$ conditional on being below $y$, and $n_1$ fringe bidders. His expected payoff is
+\[
+c_L(v,y) = \int_0^v \left(\frac{F(\min\{z,y\})}{F(y)}\right)^{K-2} F(z)^{n_1}\,dz .
+\]
+
+(c) $Z > \max\{\beta(x),\beta(y)\}$: a fringe bidder wins and all long-lived buyers remain. The buyer's expected last-auction payoff is $c_F(v,y) = \bigl(\Phi_1(v) - \Phi_1(y)\bigr)^+$, since he wins only if $v$ exceeds both $y$ and the fringe.
+
+His expected payoff is therefore
+\begin{align*}
+\Pi(x;v) ={}& \int_0^x \!\int_0^{\beta(x)} \bigl(v - \max\{\beta(y),z\}\bigr)\,dG_2(z)\,dH(y)
++ \delta \int_x^1 G_2(\beta(y))\,c_L(v,y)\,dH(y) \\
+&+ \delta \int_0^1 \Bigl(1 - G_2\bigl(\beta(\max\{x,y\})\bigr)\Bigr)\,c_F(v,y)\,dH(y).
+\end{align*}
+Differentiating, the terms in $c_F(v,x)$ cancel and
+\begin{equation}\label{eq:dPi}
+\begin{aligned}
+\frac{\partial \Pi}{\partial x} ={}& H'(x)\,G_2(\beta(x))\Bigl[v - \beta(x) - \delta\,c_L(v,x)\Bigr] \\
+&+ g_2(\beta(x))\,\beta'(x)\Bigl[H(x)\bigl(v - \beta(x)\bigr) - \delta\!\int_0^x c_F(v,y)\,dH(y)\Bigr].
+\end{aligned}
+\end{equation}
+The first term is the margin against the highest long-lived rival and the second is the margin against the fringe.
+
+\emph{Step 2: necessity.} At $x = v$, $c_L(v,v) = C_L(v)$, and integrating by parts,
+\[
+\int_0^v \bigl(\Phi_1(v) - \Phi_1(y)\bigr)\,dH(y) = \int_0^v H(y)\,F(y)^{n_1}\,dy = H(v)\,C_F(v).
+\]
+So the first-order condition $\partial\Pi/\partial x\,(v;v) = 0$ is
+\begin{equation}\label{eq:foc}
+H'(v)\,G_2(\beta)\bigl[v - \beta - \delta C_L(v)\bigr] + g_2(\beta)\,\beta'\,H(v)\bigl[v - \beta - \delta C_F(v)\bigr] = 0,
+\end{equation}
+which rearranges to \eqref{eq:ode} using $H'/H = (K-1)f/F$. Because $L < U$, the right side of \eqref{eq:ode} is positive only if $L < \beta < U$, and negative if $\beta < L$ or $\beta > U$. A strictly increasing $\beta$ therefore has $L \le \beta < U$, and it cannot touch the lower edge: at a point where $\beta = L$ the difference $\beta - L \ge 0$ would be minimized, giving $\beta' = L' > 0$, while \eqref{eq:foc} gives $\beta' = 0$ there. So a strictly increasing equilibrium strategy lies in the band.
+
+\emph{Step 3: mimicking deviations.} Let $\beta$ be any solution of \eqref{eq:ode} in the band. Subtracting \eqref{eq:foc} evaluated at type $x$ from \eqref{eq:dPi},
+\begin{align*}
+\frac{\partial \Pi}{\partial x}(x;v) ={}& H'(x)\,G_2(\beta(x))\Bigl[(v - x) - \delta\bigl(c_L(v,x) - C_L(x)\bigr)\Bigr] \\
+&+ g_2(\beta(x))\,\beta'(x)\Bigl[H(x)(v-x) - \delta\Bigl(\int_0^x c_F(v,y)\,dH(y) - H(x)C_F(x)\Bigr)\Bigr].
+\end{align*}
+For $x < v$: $c_L(v,x) - C_L(x) = \int_x^v F^{n_1}$ and $\int_0^x c_F(v,y)dH(y) - H(x)C_F(x) = H(x)\int_x^v F^{n_1}$, so both brackets equal a nonnegative multiple of $(v-x) - \delta\int_x^v F(z)^{n_1}dz > 0$.
+
+For $x > v$ the two differences are $-\int_v^x F(z)^{K-2+n_1}dz/F(x)^{K-2}$ and $-\int_v^x H(z)F(z)^{n_1}dz$ respectively, so the brackets are
+\[
+(v - x) + \delta\,\frac{\int_v^x F(z)^{K-2+n_1}dz}{F(x)^{K-2}} < 0
+\qquad\text{and}\qquad
+H(x)(v-x) + \delta\int_v^x H(z)F(z)^{n_1}dz < 0,
+\]
+because $F(z)^{K-2} \le F(x)^{K-2}$, $H(z) \le H(x)$ and $F(z)^{n_1} < 1$ on $(v,x)$. Hence $\Pi(\cdot\,;v)$ is strictly increasing on $[0,v]$ and strictly decreasing on $[v,1]$. No type gains by bidding as another type, whichever solution of \eqref{eq:ode} the rivals use.
+
+\emph{Step 4: bids above $\beta(1)$.} A bid $b > \beta(1)$ beats every long-lived rival with certainty, so only the fringe margin remains. The derivative of the payoff with respect to $b$ is $g_2(b)\bigl[v - b - \delta M(v)\bigr]$, where $M(v) = \int_0^1 c_F(v,y)\,dH(y) = \int_0^v H(z)F(z)^{n_1}dz$. The function $v - \delta M(v)$ is increasing and equals $U(1)$ at $v=1$. If $\beta(1) < U(1)$, types near $1$ gain by bidding above $\beta(1)$. If $\beta(1) \ge U(1)$, the payoff is decreasing in $b$ on $[\beta(1),1]$ for every type. Since the band requires $\beta(1) \le U(1)$, a solution of \eqref{eq:ode} is an equilibrium if and only if \eqref{eq:terminal} holds.
+
+\emph{Step 5: existence and uniqueness.} At $v=1$, $\beta = U(1)$ the right side of \eqref{eq:ode} is singular, so we work with the inverse function $v(\beta)$, which satisfies
+\begin{equation}\label{eq:inverse}
+\frac{dv}{d\beta} = \Psi(\beta,v) := \frac{F(v)\,g_2(\beta)\,\bigl(U(v) - \beta\bigr)}{(K-1)\,f(v)\,G_2(\beta)\,\bigl(\beta - L(v)\bigr)} .
+\end{equation}
+$\Psi$ is continuously differentiable in a neighbourhood of $(U(1),1)$, because $U(1) > L(1)$, $U(1) > 0$ and $f(1) > 0$ (extend $F$ smoothly beyond $1$). By the Picard--Lindel\"of theorem \eqref{eq:inverse} has a unique local solution with $v(U(1)) = 1$. There $v' = 0$ and $v'' = \partial_\beta\Psi < 0$, so for $\beta$ slightly below $U(1)$ we have $v(\beta) < 1$ and $v'(\beta) > 0$; inverting gives a solution $\beta(v)$ of \eqref{eq:ode} in the band on an interval $(1-\eta, 1)$.
+
+Extend this solution toward $v = 0$. Inside the band the right side of \eqref{eq:ode} is locally Lipschitz, so the solution continues until it reaches an edge. It cannot reach the lower edge: if $\beta(v_0) = L(v_0)$ with $\beta > L$ just to the right, then $\beta'(v_0) \ge L'(v_0) > 0$, while \eqref{eq:ode} gives $\beta'(v_0) = 0$. (Here $L'(v) \ge 1 - \delta F(v)^{n_1} > 0$ for $v<1$.) It cannot reach the upper edge: as $\beta \to U$ from below, $\beta' \to +\infty$, so $U - \beta$ is decreasing in $v$ near such a point, which is incompatible with $U - \beta$ being zero there and positive to the right. Hence the solution exists and stays in the band on all of $(0,1)$, and $\beta(v) \to 0$ as $v \to 0$ because $L(v) < \beta(v) < U(v) \le v$.
+
+For uniqueness, any equilibrium in the stated class satisfies \eqref{eq:ode} and \eqref{eq:terminal} by Steps 2 and 4, so its inverse solves \eqref{eq:inverse} through $(U(1),1)$, and that solution is unique.
+\end{proof}
+
+Equation \eqref{eq:foc} can be written
+\[
+\beta(v) = v - \delta\bigl[\lambda(v)\,C_L(v) + (1-\lambda(v))\,C_F(v)\bigr], \qquad
+\lambda(v) = \frac{H'(v)\,G_2(\beta)}{H'(v)\,G_2(\beta) + H(v)\,g_2(\beta)\,\beta'(v)},
+\]
+where $\lambda(v)$ is the probability that the marginal competitor of a type-$v$ buyer is long-lived, conditional on a tie. The buyer shades by a weighted average of his two continuation values, and the weight is itself determined by the slope of the strategy. That is why the equilibrium condition is a differential equation and not a formula, as it is when $K=1$ ($\lambda \equiv 0$) or when there is no fringe in the first auction ($\lambda \equiv 1$, $\beta = L$).
+
+\begin{remark}
+Steps 3 and 4 separate two kinds of deviation. Every increasing solution of \eqref{eq:ode} deters imitation of other types, and there is a continuum of them: solutions through different terminal values in $(L(1),U(1)]$ all converge to the origin. What distinguishes them is only the behaviour of the highest types, who can deviate to bids that no type makes. Since solutions cannot cross inside the band, every one of these other than the equilibrium lies strictly below it on $(0,1]$. The solutions of \eqref{eq:ode} that lie above the equilibrium are of a different kind: each reaches the upper edge of the band at some $w < 1$, with unbounded slope, and cannot be continued to higher values. They are not candidates in Theorem~\ref{thm:eq}, but they reappear in Section~\ref{sec:longer}.
+\end{remark}
+
+\subsection{Properties of the equilibrium}
+
+\begin{proposition}[Shape at the top]\label{prop:top}
+Let $\kappa = (K-1)\,f(1)\,G_2(U(1))\,\bigl(U(1)-L(1)\bigr)/g_2(U(1))$. Then
+\[
+\lim_{v \to 1} \frac{\bigl(U(v) - \beta(v)\bigr)^2}{1 - v} = 2\kappa ,
+\]
+so $U(v) - \beta(v) \sim \sqrt{2\kappa(1-v)}$ and $\beta'(v) \to \infty$ as $v \to 1$. Under the uniform distribution $\kappa = (K-1)\,U(1)\,\bigl(U(1) - L(1)\bigr)/n_2$.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:inverse}, $v'(\beta) = \bigl(U(v) - \beta\bigr)/\kappa(\beta,v)$ with $\kappa(\beta,v) \to \kappa$ as $(\beta,v) \to (U(1),1)$. Since $v'(U(1)) = 0$, $U(v(\beta)) - \beta = \bigl(U(1) - \beta\bigr)(1 + o(1))$. Integrating, $1 - v(\beta) = \bigl(U(1)-\beta\bigr)^2/(2\kappa)\,(1+o(1))$. Finally $U(v) - \beta(v) = U(1) - \beta(v) + O(1-v)$, and the $O(1-v)$ term is of smaller order than $\sqrt{1-v}$.
+\end{proof}
+
+The highest types bid far more steeply than their continuation values change. A buyer just below the top is almost never beaten by a long-lived rival, so he is almost in the position of the top type, who shades only by $C_F$; but the few ties he does have with long-lived rivals carry the larger continuation value $C_L$, and the weight on them falls off like $\sqrt{1-v}$.
+
+\begin{proposition}[Weights for low types]\label{prop:weights}
+Let $F$ be uniform and $\lambda_0 = (K-1)/(K-1+n_2)$. Then as $v \to 0$,
+\[
+\beta(v) = v - \delta\bigl[\lambda_0\,C_L(v) + (1-\lambda_0)\,C_F(v)\bigr] + o\bigl(v^{n_1+1}\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Write $\varepsilon = v - \beta$, $a = \delta C_L$, $c = \delta C_F$, so $c < \varepsilon < a$ with $a$ and $c$ constant multiples of $v^{n_1+1}$, and let $r = (a - \varepsilon)/(\varepsilon - c)$ and $\rho = n_2/(K-1)$. The uniform form of \eqref{eq:ode} is
+\[
+1 - \varepsilon' = \frac{(1 - \varepsilon/v)\,r}{\rho}, \qquad \varepsilon/v \le \delta v^{n_1} \to 0 .
+\]
+It suffices to show $r \to \rho$, since then $\varepsilon = (a + rc)/(1+r)$ gives the claim. Fix $\eta \in (0,1)$ and choose $\bar v$ small enough that $(1-\varepsilon/v)(1+\eta) \ge 1 + \eta/2$ and $a'(v) = \delta(n_1+1)v^{n_1}/(K-1+n_1) < \eta/2$ for $v < \bar v$.
+
+Suppose $r(v_1) \ge \rho(1+\eta)$ for some $v_1 < \bar v$. Wherever $r \ge \rho(1+\eta)$ on $(0,\bar v)$ we have $\varepsilon' \le -\eta/2 < 0$, so $a - \varepsilon$ is increasing and $\varepsilon - c$ is decreasing, hence $r$ is increasing. So $r \ge \rho(1+\eta)$ on $[v_1,\bar v)$. If this happened for arbitrarily small $v_1$, we would have $\varepsilon' \le -\eta/2$ on $(0,\bar v)$, which with $\varepsilon(0^+) = 0$ contradicts $\varepsilon > 0$.
+
+Suppose instead $r(v_1) \le \rho(1-\eta)$ for some $v_1 < \bar v$. Wherever $r \le \rho(1-\eta)$ we have $\varepsilon' \ge \eta$, so $a - \varepsilon$ is decreasing (as $a' < \eta/2$) and $\varepsilon - c$ is increasing, hence $r$ is decreasing. So $r \le \rho(1-\eta)$ on $[v_1,\bar v)$. If this happened for arbitrarily small $v_1$, we would have $\varepsilon(v) \ge \eta v$ on $(0,\bar v)$, contradicting $\varepsilon < a = O(v^{n_1+1})$.
+
+Hence $\rho(1-\eta) < r(v) < \rho(1+\eta)$ for all sufficiently small $v$, and $\eta$ was arbitrary.
+\end{proof}
+
+For low types $\beta(v) \approx v$ and $\beta' \approx 1$, so bids are close to values and the marginal competitor is equally likely to be any of the $K-1+n_2$ others. The odds that he is long-lived are $(K-1):n_2$.
+
+\begin{proposition}[Current competition]\label{prop:n}
+Let $K \ge 2$. For every $v \in (0,1)$ the equilibrium bid $\beta(v)$ is strictly increasing in $n_2$, and $\beta(v) \to U(v)$ as $n_2 \to \infty$.
+\end{proposition}
+\begin{proof}
+Since $G_2/g_2 = F/(n_2 f)$, \eqref{eq:ode} can be written $\beta' = R(v,\beta)/n_2$ with
+\[
+R(v,\beta) = \frac{(K-1)\,f(v)\,F(\beta)\,(\beta - L(v))}{F(v)\,f(\beta)\,(U(v)-\beta)} > 0
+\]
+in the band, and $L$, $U$, $R$ and the terminal value $U(1)$ do not depend on $n_2$. Let $n < n'$ with solutions $\beta_n$, $\beta_{n'}$. By Proposition~\ref{prop:top}, $\kappa$ is proportional to $1/n_2$, so $\beta_{n'} > \beta_n$ on some interval $(1-\eta,1)$. If the two met at an interior point, let $v_0$ be the largest such point. Then $\beta_{n'} - \beta_n$ is zero at $v_0$ and positive to the right, so its derivative at $v_0$ is nonnegative; but that derivative is $R(1/n' - 1/n) < 0$.
+
+For the limit, fix $v_0 \in (0,1)$ and $\eta > 0$ and suppose $\beta_n(v_0) \le U(v_0) - \eta$ along a sequence $n \to \infty$. Let $m = \min_{[v_0,1]} U' > 0$. Wherever $U - \beta_n \ge \eta$ on $[v_0,1]$, $R$ is bounded, so $\beta_n' < m$ for $n$ large and $U - \beta_n$ is increasing. Hence $U - \beta_n \ge \eta$ on all of $[v_0,1]$, contradicting $\beta_n(1) = U(1)$.
+\end{proof}
+
+With one long-lived buyer, current competition is irrelevant to the bid (Corollary~\ref{cor:bids}). With several, it matters, and in a definite direction. More fringe bidders today make it more likely that a buyer's marginal competitor is a fringe bidder. Losing to the fringe is the worse way to lose, so the buyer shades less.
+
+\begin{proposition}[Inefficiency]\label{prop:ineff}
+Let $v_{(1)} > v_{(2)}$ be the two highest long-lived values and $Z = Y_2$ the highest fringe value in the first auction.
+\begin{enumerate}
+\item[(i)] The planner gives the first object to the highest long-lived buyer if and only if
+\[
+Z \le v_{(1)} - \delta\bigl[\Phi_1(v_{(1)}) - \Phi_1(v_{(2)})\bigr],
+\]
+and otherwise to the highest fringe bidder.
+\item[(ii)] In equilibrium the highest long-lived buyer receives it if and only if $Z < \beta(v_{(1)})$. The two rules differ with positive probability.
+\item[(iii)] $\E\bigl[\,v_{(1)} - \delta(\Phi_1(v_{(1)}) - \Phi_1(v_{(2)}))\,\big|\,v_{(1)} = v\bigr] = U(v) > \beta(v)$ for $v \in (0,1)$. Conditional on his value, the highest long-lived buyer wins the first auction less often than is efficient on average.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Write $\Lambda(w) = \E[\max\{w, Y_1\}]$, so $\Lambda(v) - \Lambda(y) = \int_y^v G_1 = \Phi_1(v) - \Phi_1(y)$ for $y \le v$. In the last auction the planner gives the object to the highest value present. Giving the first object to the highest long-lived buyer yields $v_{(1)} + \delta\Lambda(v_{(2)})$; giving it to the fringe yields $Z + \delta\Lambda(v_{(1)})$; giving it to a lower long-lived buyer with value $y$ yields $y + \delta \Lambda(v_{(1)})$, which is less than the first by $(v_{(1)} - y) - \delta(\Phi_1(v_{(1)}) - \Phi_1(v_{(2)})) \ge (v_{(1)} - y) - \delta(\Phi_1(v_{(1)}) - \Phi_1(y)) \ge 0$, because $y \le v_{(2)}$. Comparing the first two gives the cutoff.
+
+(ii) The equilibrium cutoff depends on $v_{(1)}$ only, while the efficient cutoff varies with $v_{(2)}$ over the interval $\bigl(v_{(1)} - \delta\Phi_1(v_{(1)}),\, v_{(1)}\bigr)$.
+
+(iii) Conditional on $v_{(1)} = v$, the highest of the other $K-1$ long-lived values has distribution $H(y)/H(v)$ on $[0,v]$, and $\int_0^v (\Phi_1(v) - \Phi_1(y))\,dH(y)/H(v) = C_F(v)$ by the computation in Step 2 of Theorem~\ref{thm:eq}. The inequality is the band.
+\end{proof}
+
+There are two distinct wedges. The first is informational: the planner's decision depends on how strong the runner-up is, and a sealed bid cannot respond to that. The second is strategic and has a sign. Even on average, long-lived buyers bid below the efficient cutoff, because a buyer who loses to a long-lived rival benefits from that rival's exit and the equilibrium bid puts weight on that event. That event has no bearing on the planner's choice between the highest long-lived buyer and the fringe.
+
+\subsection{Numerical illustration}
+
+Let $F$ be uniform, $K = 2$, $n_1 = 2$ and $\delta = 0.9$, so $L(v) = v - 0.3v^3$, $U(v) = v - 0.225v^3$ and $\beta(1) = 0.775$. Table~\ref{tab:game} reports the equilibrium bid for $n_2 \in \{1, 3, 10\}$, computed by integrating \eqref{eq:inverse} from the terminal condition, and Figure~\ref{fig:band} plots it. The bid moves from near the lower edge of the band to near the upper edge as $n_2$ grows, as Proposition~\ref{prop:n} requires, and all three curves meet at $U(1)$. For $n_2 = 3$ the low-type approximation of Proposition~\ref{prop:weights} gives $0.2934$ at $v = 0.3$ and $0.5474$ at $v = 0.6$, against exact values of $0.2934$ and $0.5466$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+$v$ & $L(v)$ & $\beta(v)$, $n_2=1$ & $\beta(v)$, $n_2=3$ & $\beta(v)$, $n_2=10$ & $U(v)$ \\
+\midrule
+0.30 & 0.2919 & 0.2929 & 0.2934 & 0.2937 & 0.2939 \\
+0.60 & 0.5352 & 0.5423 & 0.5466 & 0.5496 & 0.5514 \\
+0.90 & 0.6813 & 0.6981 & 0.7135 & 0.7269 & 0.7360 \\
+0.99 & 0.6989 & 0.7451 & 0.7560 & 0.7636 & 0.7717 \\
+1.00 & 0.7000 & 0.7750 & 0.7750 & 0.7750 & 0.7750 \\
+\bottomrule
+\end{tabular}
+\caption{Equilibrium first-auction bids, uniform values, $K=2$, $n_1=2$, $\delta=0.9$.}
+\label{tab:game}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_band.pdf}
+\caption{Equilibrium bids and the band $[L,U]$ for high types; parameters as in Table~\ref{tab:game}.}
+\label{fig:band}
+\end{figure}
+
+In a simulation of this game with $n_2 = 3$ (four million draws), the equilibrium allocation of the first object differs from the planner's in $4.0\%$ of cases. Expected discounted surplus is $0.11\%$ below the planner's, and the equilibrium achieves $89\%$ of the planner's gain over the outcome in which long-lived buyers bid their values. The inefficiency is real but small in this example; shading remains mostly efficient option-value accounting.
+
+\subsection{Continuation games and three auctions}\label{sec:longer}
+
+\paragraph{Public bounds.} Theorem~\ref{thm:eq} was stated for long-lived values distributed on all of $[0,1]$. Suppose instead it is common knowledge that they are i.i.d.\ draws from $F$ truncated to $[0,w]$, for some $w \in (0,1]$.
+
+\begin{corollary}[Continuation equilibria]\label{cor:trunc}
+In the two-auction game with long-lived values truncated to $[0,w]$, the unique symmetric equilibrium in strictly increasing, differentiable first-auction strategies is the solution $\beta(\cdot\,;w)$ of the same equation \eqref{eq:ode} on $(0,w)$ with terminal condition $\beta(w;w) = U(w)$.
+\end{corollary}
+\begin{proof}
+Truncation replaces $F$ by $F/F(w)$ for the long-lived buyers and leaves the fringe unchanged. The ratio $f/F$ and the ratios $F(z)/F(v)$ in $C_L$ and $C_F$ are unaffected, so $L$, $U$ and \eqref{eq:ode} are unchanged, and Steps 1--3 of the proof of Theorem~\ref{thm:eq} apply verbatim with $H$ replaced by $H/H(w)$. In Step 4 the highest type is now $w$, and a bid above $\beta(w;w)$ is optimal for him unless $\beta(w;w) \ge w - \delta \int_0^w c_F(w,y)\,dH(y)/H(w) = U(w)$. Step 5 applies at the point $(U(w),w)$.
+\end{proof}
+
+The solutions of \eqref{eq:ode} through the points $(w, U(w))$, $w \in (0,1)$, are a second continuum, distinct from the one in the remark following Theorem~\ref{thm:eq}. Those solutions are defined on all of $(0,1]$ and lie below the equilibrium $\beta = \beta(\cdot\,;1)$; these lie above it (Lemma~\ref{lem:bound}(i) below), and each stops at $v = w$, where it meets the upper edge of the band with unbounded slope. Each of them is an equilibrium, of a different game: the one in which $w$ is the publicly known upper bound on long-lived values. The solutions below $\beta$ are equilibria of no game of this kind. This matters as soon as there is a third auction, because the outcome of an earlier auction can make such a bound public.
+
+\paragraph{Continuation payoffs.} For $k \ge 1$, $w \in (0,1]$ and $v \in [0,1]$, let $W_k(v;w)$ be the payoff of a buyer with value $v$ who plays a best response in the two-auction game with $k$ long-lived buyers and public bound $w$, when the other $k-1$ follow the equilibrium of Corollary~\ref{cor:trunc}. This is defined for every $v$, including $v > w$. For $k=1$ there are no rivals, $W_1(v;w) = V_2(v)$ is the single-buyer value of Section~\ref{sec:bid}, and the bound plays no role. Let
+\[
+T_k(v) = W_k(v;v)
+\]
+be the equilibrium payoff of the highest type when the bound equals his own value. For $k \ge 2$ the highest type bids $U^{(k)}(v)$, wins whenever the fringe bids below that, and otherwise keeps his last-auction payoff:
+\[
+T_k(v) = \E\Bigl[\bigl(v - \max\{Y_2,\ \beta^{(k)}(X;v)\}\bigr)\mathbf{1}\{Y_2 < U^{(k)}(v)\}\Bigr] + \delta\bigl(1 - G_2(U^{(k)}(v))\bigr)\,C_F^{(k)}(v),
+\]
+where the superscript $(k)$ refers to the two-auction game with $k$ long-lived buyers and $X$ is the highest of $k-1$ draws from $F$ truncated at $v$.
+
+Two regularity properties of $W_k$ carry the analysis. The first concerns a buyer's own value and holds in any continuation game.
+
+\begin{lemma}[Own value]\label{lem:lip}
+For every $k$ and $w$, $W_k(\cdot\,;w)$ is convex and nondecreasing, and $W_k(v';w) - W_k(v;w) \le v' - v$ for $v' > v$.
+\end{lemma}
+\begin{proof}
+Fix a bidding plan for the continuation game, that is, a bid for each auction as a function of the public history and of the buyer's own past bids. Against given strategies of the others, its expected payoff to a buyer with value $v$ is $v\,q - p$, where $q \in [0,1]$ is the expected discounted probability of winning and $p$ the expected discounted payment, and neither depends on $v$. $W_k(\cdot\,;w)$ is the upper envelope of these affine functions, all of which have slope in $[0,1]$. A plan here is a single contingent rule and does not vary with $v$; a buyer whose best bids depend on his value is choosing a different plan at each $v$, which is exactly what the envelope records. The bounds on the slope are not strict.
+\end{proof}
+
+The second concerns the public bound. Write $\varphi(\cdot\,,w)$ for the inverse of $\beta(\cdot\,;w)$, so $\varphi(b,w)$ is the value of the long-lived type who bids $b$ when the bound is $w$; it is defined for $b \in [0,U(w)]$ and solves \eqref{eq:inverse} with $\varphi(U(w),w) = w$.
+
+\begin{lemma}[The bound]\label{lem:bound}
+Let $k \ge 2$ and $0 < w < w' \le 1$.
+\begin{enumerate}
+\item[(i)] $\beta(v;w) > \beta(v;w')$ for all $v \in (0,w]$: a tighter public bound raises every bid.
+\item[(ii)] Suppose $F/f$ is nondecreasing, that is, the distribution function $F$ is log-concave (a log-concave density is sufficient but not necessary). Then
+\[
+0 \le \varphi(b,w') - \varphi(b,w) \le w' - w \qquad \text{for all } b \in (0,U(w)].
+\]
+\item[(iii)] Under the assumption of (ii), for every $w_0 > 0$ there is a constant $C$ such that $|W_k(v;w') - W_k(v;w)| \le C\,(w'-w)$ for all $v \in [0,1]$ and $w_0 \le w < w' \le 1$. Consequently $W_k(v;\cdot)$ is continuous and $T_k$ is locally Lipschitz on $(0,1]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) At $v = w$, $\beta(w;w) = U(w) > \beta(w;w')$, because $\beta(\cdot\,;w')$ lies strictly below $U$ on $(0,w')$. Two solutions of \eqref{eq:ode} cannot cross inside the band, where its right side is locally Lipschitz in $\beta$. Hence $\beta(\cdot\,;w) > \beta(\cdot\,;w')$ on $(0,w]$.
+
+(ii) By (i), $\varphi(b,w) < \varphi(b,w')$ for $b \in (0,U(w)]$. Let $D(b) = \varphi(b,w') - \varphi(b,w)$. At $b = U(w)$, $\varphi(U(w),w) = w$, and $\varphi(U(w),w') \le \varphi(U(w'),w') = w'$ because $\varphi(\cdot\,,w')$ is increasing and $U(w) \le U(w')$. So $D(U(w)) \le w' - w$. By \eqref{eq:inverse},
+\[
+D'(b) = \Psi\bigl(b,\varphi(b,w')\bigr) - \Psi\bigl(b,\varphi(b,w)\bigr), \qquad
+\Psi(b,v) = \frac{F(v)}{f(v)}\cdot\frac{g_2(b)}{(k-1)\,G_2(b)}\cdot\frac{U(v) - b}{b - L(v)} .
+\]
+For fixed $b$ the set of $v$ with $L(v) < b < U(v)$ is an interval, since $L$ and $U$ are nondecreasing ($C_L' \le F^{n_1}$ and $C_F' = F^{n_1} - (k-1)fC_F/F \le F^{n_1}$, so $L' \ge 1 - \delta F^{n_1} \ge 0$ and $U' = 1 - \delta F^{n_1} + \delta(k-1)fC_F/F > 0$), and both $\varphi(b,w)$ and $\varphi(b,w')$ lie in it. On that interval $(U(v)-b)/(b-L(v))$ is positive and nondecreasing in $v$, and $F/f$ is positive and nondecreasing by assumption, so $\Psi(b,\cdot)$ is nondecreasing. Hence $D' \ge 0$, and $D(b) \le D(U(w)) \le w' - w$ for all $b \le U(w)$.
+
+(iii) Consider a buyer with value $v$ who bids $b$ in the first auction and his value in the last. Let $m$ denote the highest bid among his $k-1$ long-lived rivals, with distribution function $Q(m;w) = H(\varphi(m,w))/H(w)$ on $[0,U(w)]$. His expected payoff is $P(b;v,w) = \int \psi_w(m)\,dQ(m;w)$, where
+\begin{align*}
+\psi_w(m) = \int \Bigl[&\bigl(v - \max\{z,m\}\bigr)\mathbf{1}\{b > \max\{z,m\}\} + \delta\,c_L\bigl(v,\varphi(m,w)\bigr)\mathbf{1}\{m > \max\{b,z\}\} \\
+&+ \delta\,c_F\bigl(v,\varphi(m,w)\bigr)\mathbf{1}\{z > \max\{b,m\}\}\Bigr]\,dG_2(z),
+\end{align*}
+with $c_L$ and $c_F$ as in the proof of Theorem~\ref{thm:eq} (with $k$ in place of $K$); these do not depend on $w$. Set $\varphi(m,w) = w$ for $m > U(w)$. Then
+\[
+\bigl|P(b;v,w') - P(b;v,w)\bigr| \le \Bigl|\int \psi_w\,d\bigl(Q(\cdot\,;w') - Q(\cdot\,;w)\bigr)\Bigr| + \sup_m\bigl|\psi_{w'}(m) - \psi_w(m)\bigr| .
+\]
+The total variation of $\psi_w$ is bounded independently of $b$, $v$ and $w$. Write $y(m) = \varphi(m,w)$, which is nondecreasing in $m$, and carry out the integration over $z$ term by term: $\psi_w = A + \delta B + \delta C$ with
+\begin{align*}
+A(m) &= \mathbf{1}\{m < b\}\Bigl[\int_0^b (v - z)\,dG_2(z) - \Phi_2(m)\Bigr], \\
+B(m) &= \mathbf{1}\{m > b\}\;G_2(m)\;c_L\bigl(v,y(m)\bigr), \\
+C(m) &= \bigl(1 - G_2(\max\{b,m\})\bigr)\,c_F\bigl(v,y(m)\bigr).
+\end{align*}
+For $A$, the bracket is $(v-m)G_2(m) + \int_m^b (v-z)\,dG_2(z)$, whose derivative in $m$ is $-G_2(m)$; so $A$ is nonincreasing on $[0,b)$ with variation at most $\Phi_2(b) \le 1$ there, and it has a jump of size $|v-b|\,G_2(b) \le 1$ at $m = b$. For $B$, $c_L(v,\cdot)$ and $c_F(v,\cdot)$ take values in $[0,1]$ and are nonincreasing in the rival's value (for $c_L$ this is the sign of the derivative computed below), so $c_L(v,y(m))$ is nonincreasing in $m$ while $G_2(m)$ is nondecreasing; a product of two monotone functions with values in $[0,1]$ has variation at most $2$, and the indicator adds a jump of at most $1$ at $m = b$. For $C$, both factors are nonincreasing with values in $[0,1]$, so $C$ is nonincreasing and its variation is at most $1$. Hence the total variation of $\psi_w$ is at most $2 + 4\delta \le 6$. The difference $Q(\cdot\,;w') - Q(\cdot\,;w)$ is continuous and vanishes at $m = 0$ and for $m \ge U(w')$, so integrating by parts, the first term is at most $6\,\sup_m |Q(m;w') - Q(m;w)|$. By (ii), $|\varphi(m,w') - \varphi(m,w)| \le w' - w$ for every $m$ (for $m \in (U(w),U(w')]$ this is $w < \varphi(m,w') \le w'$), and $H$ and $1/H$ are Lipschitz on $[w_0,1]$, so $\sup_m|Q(m;w') - Q(m;w)| \le C_1 (w'-w)$. For the second term, $c_L(v,\cdot)$ and $c_F(v,\cdot)$ are Lipschitz uniformly in $v$: $|\partial_y c_F| \le G_1 \le 1$, and for $c_L$, writing $c_L(v,y) = F(y)^{-(k-2)}\int_0^{y} F(z)^{k-2+n_1}dz + \int_y^v F(z)^{n_1}dz$ for $y \le v$, the two boundary terms cancel on differentiation and
+\[
+\partial_y c_L(v,y) = -(k-2)\,f(y)\,\frac{\int_0^{y} F(z)^{k-2+n_1}\,dz}{F(y)^{k-1}}, \qquad\text{so}\qquad |\partial_y c_L| \le (k-2)\,f(y)\,y\,F(y)^{n_1-1},
+\]
+because the integrand is increasing and the integral is at most $y\,F(y)^{k-2+n_1}$. The powers of $F(y)$ in numerator and denominator cancel down to $n_1 - 1 \ge 0$, so the derivative is bounded and vanishes as $y \to 0$; the same bound holds for $y > v$ with $v$ in place of $y$ in the integral. (For uniform values, $k=3$ and $n_1 = 1$, $c_L(v,y) = v^2/2 - y^2/6$ for $y \le v$.) With (ii) this gives $\sup_m|\psi_{w'} - \psi_w| \le C_2(w'-w)$. The bound is uniform in $b$, and $W_k(v;w) = \sup_b P(b;v,w)$, so $|W_k(v;w') - W_k(v;w)| \le (C_1' + C_2)(w'-w)$.
+
+Finally, for $v < v'$, $|T_k(v') - T_k(v)| \le |W_k(v';v') - W_k(v;v')| + |W_k(v;v') - W_k(v;v)| \le (1 + C)(v' - v)$ by Lemma~\ref{lem:lip} and the bound just shown.
+\end{proof}
+
+Part (ii) says that the continuation equilibria, read as maps from bids to values, move by at most the change in the bound. Read as maps from values to bids they do not: at the top, $\beta(w;w) - \beta(w;w')$ is of order $\sqrt{w' - w}$ by Proposition~\ref{prop:top}. Payoffs depend on the distribution of rival bids, for which the first reading is the relevant one, and that is why they are Lipschitz in the bound even though bids are not.
+
+\paragraph{Three auctions.} Add an auction $t = 3$ before the two-auction game, with $n_3 \ge 1$ fringe bidders, and assume that after each auction the winning bid, and whether the winner is long-lived, are announced. Let $\beta_3$ be a strictly increasing first-auction strategy. Then:
+\begin{itemize}
+\item if a long-lived buyer with value $y$ wins, his bid $\beta_3(y)$ reveals $y$, and it becomes common knowledge that the $K-1$ remaining long-lived values lie below $y$;
+\item if a fringe bidder wins with bid $z$, it becomes common knowledge that all $K$ long-lived values lie below $w = \beta_3^{-1}(z)$ (or below $1$ if $z > \beta_3(1)$).
+\end{itemize}
+In either case the continuation is a two-auction game with a public bound, and by Corollary~\ref{cor:trunc} it has a unique equilibrium in the class considered. Losing bids are not announced, so a buyer's bid does not signal his value to rivals he will meet again.
+
+Now consider the two marginal events for a buyer with value $v$. If he ties with a long-lived rival and loses, the rival's value is $v$, the announced bound is $v$, and he re-enters as the highest type among $K-1$ long-lived buyers, with payoff $T_{K-1}(v)$. If he ties with the fringe and loses, the announced bound is again $v$, and he re-enters as the highest type among $K$, with payoff $T_K(v)$.
+
+\begin{proposition}[Three auctions: necessary conditions]\label{prop:three}
+Suppose winning bids are announced, continuation play follows Corollary~\ref{cor:trunc}, $T_{K-1}(v) > T_K(v)$ for $v > 0$, and $W_{K-1}(v;\cdot)$ and $W_K(v;\cdot)$ are continuous at $w = v$. In any symmetric equilibrium in which $\beta_3$ is strictly increasing and differentiable,
+\[
+\beta_3'(v) = \frac{(K-1)\,f(v)\,G_3(\beta_3)\,\bigl(\beta_3 - L_3(v)\bigr)}{F(v)\,g_3(\beta_3)\,\bigl(U_3(v) - \beta_3\bigr)}, \qquad L_3(v) < \beta_3(v) < U_3(v), \qquad \beta_3(1) = U_3(1),
+\]
+where $L_3(v) = v - \delta\,T_{K-1}(v)$ and $U_3(v) = v - \delta\,T_K(v)$.
+\end{proposition}
+\begin{proof}
+Write $\omega(z) = \beta_3^{-1}(z)$ for $z \le \beta_3(1)$ and $\omega(z) = 1$ otherwise. A buyer with value $v$ who bids $\beta_3(x)$ earns
+\begin{align*}
+\Pi_3(x;v) ={}& \int_0^x\!\int_0^{\beta_3(x)} \bigl(v - \max\{\beta_3(y),z\}\bigr)\,dG_3(z)\,dH(y)
++ \delta\int_x^1 G_3(\beta_3(y))\,W_{K-1}(v;y)\,dH(y) \\
+&+ \delta\int_{\beta_3(x)}^1 H(\omega(z))\,W_K\bigl(v;\omega(z)\bigr)\,dG_3(z).
+\end{align*}
+The last term differs in form from the two-auction case: the continuation after a fringe win is indexed by the winning bid $z$, through the bound it reveals, and not by the rival's value. Differentiating in $x$ and setting $x = v$, which is where continuity of $W_k(v;\cdot)$ at $w = v$ is used,
+\[
+H'(v)\,G_3(\beta_3)\bigl[v - \beta_3 - \delta\,T_{K-1}(v)\bigr] + g_3(\beta_3)\,\beta_3'\,H(v)\bigl[v - \beta_3 - \delta\,T_K(v)\bigr] = 0,
+\]
+which is the stated equation. Monotonicity then requires the band. A bid above $\beta_3(1)$ wins against every long-lived rival; if such a bid loses to the fringe, the winning bid exceeds $\beta_3(1)$ and reveals nothing, so the type-$1$ buyer's continuation payoff is $T_K(1)$ and his best bid of this kind is $1 - \delta T_K(1) = U_3(1)$. If $\beta_3(1) < U_3(1)$ he gains by bidding above $\beta_3(1)$, and the band rules out $\beta_3(1) > U_3(1)$, so $\beta_3(1) = U_3(1)$.
+\end{proof}
+
+The structure is recursive in a specific sense: the first-auction band is built from the payoffs of the \emph{top types} of the continuation games, and those are pinned down by the terminal conditions of Corollary~\ref{cor:trunc}. The selection condition of one stage supplies the continuation values of the stage before.
+
+\begin{theorem}[Three auctions]\label{thm:three}
+Suppose winning bids are announced and continuation play follows Corollary~\ref{cor:trunc}. Suppose that
+\begin{enumerate}
+\item[(a)] $T_{K-1}(v) > T_K(v)$ for $v \in (0,1]$;
+\item[(b)] $T_{K-1}$ and $T_K$ are locally Lipschitz on $(0,1]$;
+\item[(c)] for every compact $I \subset (0,1)$ there is $\theta_I < 1/\delta$ with $T_{K-1}(v') - T_{K-1}(v) \le \theta_I\,(v'-v)$ for $v < v'$ in $I$.
+\end{enumerate}
+Then the boundary-value problem of Proposition~\ref{prop:three} has a unique solution $\beta_3$, and $\beta_3$ together with the continuation strategies of Corollary~\ref{cor:trunc} is a symmetric perfect Bayesian equilibrium. If in addition $W_{K-1}(v;\cdot)$ and $W_K(v;\cdot)$ are continuous at $w = v$, it is the only one in which $\beta_3$ is strictly increasing and differentiable and continuation play follows Corollary~\ref{cor:trunc}.
+\end{theorem}
+\begin{proof}
+\emph{Existence and uniqueness of $\beta_3$.} We repeat Step 5 of the proof of Theorem~\ref{thm:eq} under the weaker regularity available here. Extend $T_{K-1}$ and $T_K$ to $v > 1$ as constants, so $L_3$ and $U_3$ are Lipschitz near $v=1$ and $U_3(v) \ge U_3(1)$ for $v \ge 1$. The inverse equation $dv/d\beta = \Psi_3(\beta,v)$, with $\Psi_3$ defined as in \eqref{eq:inverse} from $G_3$, $L_3$ and $U_3$, has a right side that is continuous and Lipschitz in $v$ near $(U_3(1),1)$, because $U_3(1) - L_3(1) > 0$ by (a) and $U_3(1) > 0$. It therefore has a unique local solution with $v(U_3(1)) = 1$. For $\beta$ slightly below $U_3(1)$ this solution has $v(\beta) < 1$. Indeed, at any $\beta < U_3(1)$ with $v(\beta) \ge 1$ we have $U_3(v) - \beta \ge U_3(1) - \beta > 0$ and hence $dv/d\beta > 0$, so $v$ cannot attain a maximum over $[\beta_1, U_3(1)]$ at such a point; the maximum is therefore attained only at the right endpoint, where $v = 1$. Moreover $U_3(v(\beta)) > \beta$ for $\beta$ slightly below $U_3(1)$: since $dv/d\beta$ is continuous and vanishes at $\beta = U_3(1)$, $1 - v(\beta) = o\bigl(U_3(1) - \beta\bigr)$, and $U_3$ is Lipschitz, so $U_3(v(\beta)) - \beta = \bigl(U_3(1) - \beta\bigr)(1 + o(1))$. Where $v < 1$ and $U_3(v) > \beta$ we have $dv/d\beta > 0$, so the solution inverts to an increasing $\beta_3$ in the band on an interval $(1-\eta,1)$, independent of the extension.
+
+Inside the band the right side of the equation for $\beta_3'$ is continuous and locally Lipschitz in $\beta_3$, so the solution continues uniquely toward $v=0$ until it reaches an edge. It cannot reach the upper edge: as $\beta_3 \to U_3$ from below $\beta_3' \to +\infty$ while $U_3$ is Lipschitz, so $U_3 - \beta_3$ is decreasing near such a point, which is incompatible with its being zero there and positive to the right. It cannot reach the lower edge: if $\beta_3(v_0) = L_3(v_0)$ then $\beta_3'(v_0) = 0$, so $\beta_3(v) - \beta_3(v_0) = o(v - v_0)$, while $L_3(v) - L_3(v_0) \ge (1 - \delta\theta_I)(v - v_0)$ by (c); then $\beta_3 < L_3$ just to the right of $v_0$, contradicting $\beta_3 > L_3$ there. So $\beta_3$ exists on $(0,1]$, stays in the band, and tends to $0$ with $v$ because $U_3(v) \le v$.
+
+\emph{Beliefs.} Losing bids are not announced. A buyer who deviates in the first auction and loses is therefore not detected, his rivals hold the beliefs and follow the strategies of Corollary~\ref{cor:trunc} for the announced bound, and his continuation payoff is $W_k(v;\cdot)$. Buyers who did not deviate are best-responding in the continuation game by Corollary~\ref{cor:trunc}. If a long-lived buyer wins with a bid above $\beta_3(1)$, which no type makes in equilibrium, he leaves and the remaining buyers keep the bound at $1$. This specification does not affect any deviation payoff: a buyer who wins with such a bid has left the game, and one who makes such a bid and loses has lost to a fringe bidder, whose winning bid above $\beta_3(1)$ leaves the bound at $1$ on the equilibrium path as well. That no type gains from such a bid is shown below.
+
+\emph{Mimicking deviations.} $\Pi_3(\cdot\,;v)$ from the proof of Proposition~\ref{prop:three} is absolutely continuous, with derivative almost everywhere
+\begin{align*}
+\frac{\partial \Pi_3}{\partial x}(x;v) ={}& H'(x)\,G_3(\beta_3(x))\bigl[v - \beta_3(x) - \delta\,W_{K-1}(v;x)\bigr] \\
+&+ g_3(\beta_3(x))\,\beta_3'(x)\,H(x)\bigl[v - \beta_3(x) - \delta\,W_K(v;x)\bigr].
+\end{align*}
+The differential equation says that this expression vanishes when $v$ is replaced by $x$ throughout. Subtracting,
+\[
+\frac{\partial \Pi_3}{\partial x}(x;v) = \sum_{k \in \{K-1,\,K\}} a_k(x)\Bigl[(v - x) - \delta\bigl(W_k(v;x) - W_k(x;x)\bigr)\Bigr],
+\]
+with $a_{K-1} = H'G_3(\beta_3) \ge 0$ and $a_K = g_3(\beta_3)\beta_3' H \ge 0$. By Lemma~\ref{lem:lip}, $|W_k(v;x) - W_k(x;x)| \le |v-x|$ with the sign of $v - x$, so each bracket is nonnegative for $x < v$ and nonpositive for $x > v$. Hence $\Pi_3(\cdot\,;v)$ is nondecreasing on $[0,v]$ and nonincreasing on $[v,1]$. The inequalities are strict when $\delta < 1$; when $\delta = 1$ they can hold with equality for the highest types, whose continuation values have slope close to one, so the best response is then not necessarily strict.
+
+\emph{Bids above $\beta_3(1)$.} For such a bid $b$ the derivative of the payoff is $g_3(b)\bigl[v - b - \delta W_K(v;1)\bigr]$. By Lemma~\ref{lem:lip}, $v - \delta W_K(v;1)$ is nondecreasing in $v$, and it equals $U_3(1) = \beta_3(1)$ at $v = 1$. So the payoff is nonincreasing in $b$ above $\beta_3(1)$ for every type.
+
+The sign argument needs the derivative only almost everywhere, so sufficiency does not use continuity of $W_k$ in the bound. Uniqueness within the class follows from Proposition~\ref{prop:three}, which does, and uniqueness of the solution.
+\end{proof}
+
+The uniqueness statement is limited to the class named. We do not rule out equilibria in which first-auction bids are not strictly increasing or not differentiable, or in which continuation play differs from Corollary~\ref{cor:trunc}.
+
+The mimicking argument does not use the structure of the continuation game beyond Lemma~\ref{lem:lip}. Step 3 of Theorem~\ref{thm:eq} is the special case in which the continuation is a single truthful auction and the two continuation payoffs can be written out.
+
+\begin{corollary}[Two long-lived buyers]\label{cor:k2}
+Let $K = 2$ and let $F$ be log-concave. Then every hypothesis of Proposition~\ref{prop:three} and Theorem~\ref{thm:three} holds. The three-auction game with announced winning bids has the equilibrium described in Theorem~\ref{thm:three}, and it is the only one in the class described there.
+\end{corollary}
+\begin{proof}
+Here $T_1 = V_2$ and $W_1(v;w) = V_2(v)$ does not depend on the bound. $V_2$ is continuously differentiable with $V_2' < 1$ on $[0,1)$ by Proposition~\ref{prop:structure}(iii), which gives (b) and (c) for $T_1$, with $\theta_I < 1 \le 1/\delta$. By Lemma~\ref{lem:bound}(iii), $T_2$ is locally Lipschitz and $W_2(v;\cdot)$ is continuous. It remains to show (a), $T_2 < V_2$. The highest type in the two-buyer continuation game outbids his rival in both auctions, so he wins in exactly the same events as he would with the same bids and no rival, and pays weakly more. He pays strictly more with positive probability: the rival's first bid exceeds $L(y) > 0$ for every rival value $y > 0$, the fringe's highest bid has full support, and so the rival sets the price in a set of outcomes of positive probability. His payoff is therefore below what those bids earn against the fringe alone, which is at most $V_2(v)$.
+\end{proof}
+
+\paragraph{Numerical illustration and checks.} Let $F$ be uniform, $K = 2$, $(n_3,n_2,n_1) = (3,3,2)$ and $\delta = 0.9$. We compute the family $\beta(\cdot\,;w)$ on a grid of bounds, the top-type payoff $T_2$, and the solution $\beta_3$; Table~\ref{tab:three} reports the results. The first-auction bid of the highest type is $0.7373$, below the $0.7750$ he bids when two auctions remain: an additional future auction raises both continuation values. Consistent with Lemma~\ref{lem:bound}, the difference quotients of $T_2$ on a grid of $107$ bounds rise smoothly from $0.03$ at $v=0.2$ to $0.77$ at $v=1$, and across several parameter sets the computed ratio $\bigl(\varphi(b,w') - \varphi(b,w)\bigr)/(w'-w)$ lies between $0$ and $0.97$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+$v$ & $V_2(v)$ & $T_2(v)$ & $L_3(v)$ & $\beta_3(v)$ & $U_3(v)$ \\
+\midrule
+0.30 & 0.0099 & 0.0076 & 0.2911 & 0.2926 & 0.2932 \\
+0.60 & 0.0853 & 0.0667 & 0.5232 & 0.5348 & 0.5400 \\
+0.90 & 0.2726 & 0.2195 & 0.6547 & 0.6822 & 0.7025 \\
+1.00 & 0.3600 & 0.2919 & 0.6760 & 0.7373 & 0.7373 \\
+\bottomrule
+\end{tabular}
+\caption{Three auctions, uniform values, $K=2$, $(n_3,n_2,n_1)=(3,3,2)$, $\delta = 0.9$. $V_2$ is the continuation value after losing to the long-lived rival and $T_2$ the continuation value after losing to the fringe, both at the margin.}
+\label{tab:three}
+\end{table}
+
+As an independent check on Theorem~\ref{thm:three} we compute the payoff from every first-auction bid on a grid covering $[0,1]$, for buyer values $0.5$, $0.8$, $0.95$ and $1$, letting the buyer re-optimize in the continuation game after every history, including those in which his value exceeds the announced bound. We do this for $(n_3,n_2,n_1,\delta) = (3,3,2,0.9)$, $(6,2,4,0.8)$, $(2,2,2,0.95)$ and $(1,5,1,1)$. On a grid of $99$ mimicked types plus bids above $\beta_3(1)$, the best bid is $\beta_3(v)$ for every value tested in the first two cases. In the other two, and on finer grids near the top of the bid range in all cases, the computed gain from the best deviation is at most $5\times 10^{-5}$, on payoffs between $0.03$ and $0.35$. These residuals sit just below the top bid, where $\beta_3$ has unbounded slope and equally spaced quadrature is least accurate. Clustering the quadrature nodes there reduces the residual to below $10^{-5}$ in the two cases with $\delta < 1$ in which we tried it, $(3,3,2,0.9)$ and $(1,5,1,0.9)$, using $800$ to $1{,}000$ nodes per dimension. With $\delta = 1$, where the inequalities in the proof are weak for the highest types and the payoff is nearly flat, a residual of $2\times10^{-5}$ remains. As a check on the power of the test, the solution of the same differential equation through the midpoint of the band at $v=1$ is rejected: the highest type gains $7\times10^{-4}$ by raising his bid.
+
+\paragraph{What remains open.} For $K \ge 3$, hypotheses (a) and (c) of Theorem~\ref{thm:three} are assumed: we have not shown that the highest type is better off with one long-lived rival fewer when the rivals' strategies also change, nor bounded the slope of $T_{K-1}$ below $1/\delta$. For longer horizons the argument suggests an induction on the number of auctions with state $(t,k,w)$, in which each stage's band is built from the top-type payoffs of the next; we have not carried it out. Other disclosure rules are a different problem. If only prices are announced, the price can reveal the value of a long-lived buyer who remains in the market, which creates an incentive to conceal it; with all bids revealed, \citet{cai2007} show that symmetric pure-strategy equilibrium fails to exist in the fixed-population model. If nothing is announced, no bound is common knowledge, buyers hold different beliefs about one another, and the selection argument at the top has no obvious counterpart. Entry of long-lived buyers over time raises the same difficulty.
+
+\section{Application: Deadline-Constrained Demand}\label{sec:app}
+
+The model applies to any agent who wants one unit before a deadline and can bid repeatedly while the competing demand changes predictably. One setting of interest is blockspace. An agent holding a single opportunity that remains valid for $T$ more slots (a transaction that must be included by a deadline, or a persistent on-chain opportunity that only one party can capture) competes each slot against demand that is specific to that slot. Slot-level competition is uneven and partly predictable, for example around scheduled events.
+
+The mapping is stylized. Real inclusion markets are not single-unit second-price auctions, and block builders bidding in MEV-Boost are not unit-demand bidders: a builder wants to win every slot, and his value is redrawn each slot. The model therefore describes deadline-constrained users and searchers rather than builders. Subject to that caveat it yields three testable predictions: (i) bids for a given opportunity rise as its deadline approaches when competition is stable or intensifying (Proposition~\ref{prop:path}); (ii) the bids of an agent with no persistent rivals are insensitive to contemporaneous competition, holding expected future competition fixed, while the bids of agents who compete repeatedly against the same rivals rise with it (Proposition~\ref{prop:n}); and (iii) anticipated congestion raises bids in the slots that precede it (Corollary~\ref{cor:bids} and Proposition~\ref{prop:path}(b)). Predictions (i) and (iii) are derived for a single long-lived buyer. The empirical companion paper \citep{rothwellfu2026} documents the auction data against which such predictions could be taken.
+
+\section{Conclusion}
+
+When one forward-looking buyer bids against short-lived competition, sequential second-price auctions are a search problem with clean properties: the bid is value net of continuation value, current competition is irrelevant, and the outcome is efficient. Adding a second long-lived buyer changes each of these, because losing to a persistent rival and losing to a transient one have different consequences. The equilibrium bid becomes the solution of a differential equation in a band between two shading levels, selected among a continuum by the requirement that the highest type best-respond to the fringe alone; it rises with current fringe competition; and it lies below the efficient cutoff on average. We have established this for two auctions and any number of long-lived buyers. The equilibria of the continuation games are the solutions of the same differential equation that lie above it, each ending on the upper edge of the band at a public bound on values, and when the winning bid and the winner's type are announced this yields the equilibrium of the three-auction game: completely for two long-lived buyers and log-concave values, and for more buyers conditionally on a ranking and a slope bound for continuation payoffs. Uniqueness holds within strictly increasing, differentiable strategies; whether other equilibria exist is open. The induction to longer horizons, other disclosure rules, and entry of long-lived buyers over time remain open.
+
+\section*{Declaration of generative AI use}
+
+The research question, the model, and the choice of extensions are the author's. Derivations were developed interactively with Claude (Anthropic), a large language model, which also drafted proofs and text, wrote the numerical code, and assisted with the literature search. Every result was then checked by the author: the proofs of Theorem~\ref{thm:eq}, Lemma~\ref{lem:bound} and Theorem~\ref{thm:three} were worked through line by line, and all tables, examples and simulation figures were recomputed with code written separately from the original computations (\texttt{check\_numbers.py}, available from the author). The author takes full responsibility for the content, including any errors. No AI system is listed as an author.
+
+\appendix
+\section{Further Properties of the Single-Buyer Benchmark}\label{sec:limit}
+
+This appendix records properties of the single-buyer problem of Section~\ref{sec:model} that are not used in the analysis of the game. Recall $\Gamma_t(c) = c + \Phi_t(v-c)$ from Section~\ref{sec:cs}.
+
+\subsection{Bid paths}
+
+\begin{proposition}[Bid paths]\label{prop:path}
+Fix $v$. For $1 \le t < T$,
+\[
+b_{t+1}(v) \le b_t(v) \iff V_t(v) \ge V_{t-1}(v) \iff \Phi_t\bigl(b_t(v)\bigr) \ge (1-\delta)\,V_{t-1}(v).
+\]
+\begin{enumerate}
+\item[(a)] If competition weakly intensifies as the deadline approaches, $n_T \le n_{T-1} \le \dots \le n_1$, then $b_T(v) \le b_{T-1}(v) \le \dots \le b_1(v) = v$. In particular bids rise monotonically toward the deadline under stationary competition.
+\item[(b)] Suppose $\delta < 1$, $v \in (0,1)$ and $2 \le t < T$. If $n_t$ is sufficiently large, then $b_{t+1}(v) > b_t(v)$: the buyer bids strictly more in the auction before a spike in competition than in the spike itself.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The first equivalence is $b_{t+1} - b_t = -\delta(V_t - V_{t-1})$, and the second is \eqref{eq:value}.
+
+(a) $V_1 \ge V_0 = 0$. Suppose $V_{t-1} \ge V_{t-2}$. Since $n_t \le n_{t-1}$ we have $G_t \ge G_{t-1}$ and so $\Gamma_t \ge \Gamma_{t-1}$ pointwise. Then
+\[
+V_t = \Gamma_t(\delta V_{t-1}) \ge \Gamma_{t-1}(\delta V_{t-1}) \ge \Gamma_{t-1}(\delta V_{t-2}) = V_{t-1}.
+\]
+
+(b) As $n_t \to \infty$, $G_t(y) = F(y)^{n_t} \to 0$ for every $y < 1$, so $\Phi_t(b_t(v)) \to 0$ by dominated convergence (note $b_t(v) \le v < 1$ does not depend on $n_t$). Since $t - 1 \ge 1$ and $v > 0$, $V_{t-1}(v) \ge \delta V_{t-2}(v) + \Phi_{t-1}(b_{t-1}(v)) > 0$. Hence $\Phi_t(b_t(v)) < (1-\delta)V_{t-1}(v)$ for $n_t$ large.
+\end{proof}
+
+A very competitive auction is nearly worthless to the buyer, so having it ahead is like having one auction fewer and waiting through a period of discounting. That lowers his continuation value and raises his bid beforehand. Once the spike arrives, his bid depends only on what follows it.
+
+\subsection{Uniform values}
+
+\begin{corollary}[Closed forms]\label{cor:uniform}
+If $F$ is uniform on $[0,1]$, then $V_t$ and $b_t$ are polynomials in $v$ given by $V_0 = 0$ and
+\[
+b_t(v) = v - \delta V_{t-1}(v), \qquad V_t(v) = \delta V_{t-1}(v) + \frac{b_t(v)^{\,n_t+1}}{n_t+1}.
+\]
+In particular
+\[
+V_1(v) = \frac{v^{n_1+1}}{n_1+1}, \qquad
+b_2(v) = v - \frac{\delta\, v^{n_1+1}}{n_1+1}, \qquad
+V_2(v) = \frac{\delta\, v^{n_1+1}}{n_1+1} + \frac{1}{n_2+1}\left(v - \frac{\delta\, v^{n_1+1}}{n_1+1}\right)^{n_2+1}.
+\]
+\end{corollary}
+
+\textbf{Example 1.} Let $T=3$, $\delta = 0.3$, $(n_3,n_2,n_1) = (10,5,2)$ and $v = 0.9$. Then $V_1 = 0.9^3/3 = 0.2430$ and $b_2 = 0.9 - 0.3(0.2430) = 0.8271$; $V_2 = 0.0729 + 0.8271^6/6 = 0.1263$ and $b_3 = 0.9 - 0.3(0.1263) = 0.8621$; $V_3 = 0.0379 + 0.8621^{11}/11 = 0.0557$. The buyer bids $0.8621$, then $0.8271$, then $0.9$.
+
+\textbf{Example 2.} Let $T = 6$, $\delta = 0.95$ and $v = 0.8$. Table~\ref{tab:paths} reports bids in chronological order for three competition paths. Under stationary and intensifying competition bids rise monotonically, as Proposition~\ref{prop:path}(a) requires. With a spike of $25$ rivals in the fourth auction, the bid in the third auction ($0.7044$) exceeds the bid in the fourth ($0.6993$).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{llcccccc}
+\toprule
+ & Auctions remaining $t$ & 6 & 5 & 4 & 3 & 2 & 1 \\
+\midrule
+Stationary & $n_t$ & 4 & 4 & 4 & 4 & 4 & 4 \\
+ & $b_t(0.8)$ & 0.6376 & 0.6528 & 0.6726 & 0.6993 & 0.7377 & 0.8000 \\
+\addlinespace
+Intensifying & $n_t$ & 2 & 3 & 4 & 6 & 8 & 10 \\
+ & $b_t(0.8)$ & 0.6554 & 0.7120 & 0.7571 & 0.7799 & 0.7926 & 0.8000 \\
+\addlinespace
+Spike & $n_t$ & 4 & 4 & 4 & 25 & 4 & 4 \\
+ & $b_t(0.8)$ & 0.6555 & 0.6762 & 0.7044 & 0.6993 & 0.7377 & 0.8000 \\
+\bottomrule
+\end{tabular}
+\caption{Bid paths for $v = 0.8$, $\delta = 0.95$, uniform values.}
+\label{tab:paths}
+\end{table}
+
+\subsection{Long horizons}
+
+\begin{proposition}[Stationary limit]\label{prop:limit}
+Let $n_t = n$ for all $t$ and $\delta < 1$. For each $v$ the equation
+\[
+c = \delta c + \Phi(v - \delta c)
+\]
+has a unique solution $V_\infty(v) \in [0,v]$. The finite-horizon values increase to it, with
+\[
+0 \le V_\infty(v) - V_t(v) \le \delta^{\,t}\,V_\infty(v),
+\]
+and the bids decrease to $b_\infty(v) = v - \delta V_\infty(v)$, with
+\[
+0 \le b_t(v) - b_\infty(v) \le \delta^{\,t}\,V_\infty(v) \le \delta^{\,t} v .
+\]
+\end{proposition}
+\begin{proof}
+Let $\Theta(c) = \delta c + \Phi(v - \delta c)$ on $[0,v]$, so $V_t = \Theta(V_{t-1})$. $\Theta'(c) = \delta(1 - G(v - \delta c)) \in [0,\delta]$, so $\Theta$ is nondecreasing and a contraction with modulus $\delta$. It maps $[0,v]$ into itself: $\Theta(0) \ge 0$, and $\Theta(v) = \delta v + \Phi((1-\delta)v) \le \delta v + (1-\delta)v = v$ because $\Phi(b) \le b$. Hence $\Theta$ has a unique fixed point $V_\infty$ and $|V_\infty - V_t| \le \delta^{\,t}|V_\infty - V_0| = \delta^{\,t}V_\infty$. Monotone convergence from below follows from Proposition~\ref{prop:path}(a). Finally $b_t - b_\infty = \delta(V_\infty - V_{t-1}) \le \delta^{\,t}V_\infty$.
+\end{proof}
+
+$b_\infty$ is the stationary infinite-horizon bid. The proposition bounds the \emph{deadline premium} $b_t - b_\infty$: a buyer $t$ auctions from his deadline bids at most $\delta^{\,t} v$ above a buyer with no deadline.
+
+
+\begin{thebibliography}{99}
+
+\bibitem[\=Azacis(2020)]{azacis2020}
+\=Azacis, H. (2020).
+\newblock Information disclosure by a seller in sequential first-price auctions.
+\newblock \emph{International Journal of Game Theory}, 49(2), 411--444.
+
+\bibitem[Backus and Lewis(2025)]{backuslewis2025}
+Backus, M. and Lewis, G. (2025).
+\newblock Dynamic demand estimation in auction markets.
+\newblock \emph{Review of Economic Studies}, 92(2), 837--872.
+
+\bibitem[Ban(2025)]{ban2025}
+Ban, A. (2025).
+\newblock Unending sequential auctions.
+\newblock arXiv:2510.08742. Accepted to WINE 2025.
+
+\bibitem[Ban and Lavi(2021)]{banlavi2021}
+Ban, A. and Lavi, R. (2021).
+\newblock Option values in sequential auctions with time-varying valuations.
+\newblock \emph{International Journal of Game Theory}, 50, 75--104.
+
+\bibitem[Bergemann and V\"alim\"aki(2010)]{bergemann2010}
+Bergemann, D. and V\"alim\"aki, J. (2010).
+\newblock The dynamic pivot mechanism.
+\newblock \emph{Econometrica}, 78(2), 771--789.
+
+\bibitem[Cai et~al.(2007)Cai, Wurman, and Chao]{cai2007}
+Cai, G., Wurman, P.~R. and Chao, X. (2007).
+\newblock The non-existence of equilibrium in sequential auctions when bids are revealed.
+\newblock \emph{Journal of Electronic Commerce Research}, 8(2), 141--157.
+
+\bibitem[Cason et~al.(2011)Cason, Kannan, and Siebert]{cason2011}
+Cason, T.~N., Kannan, K.~N. and Siebert, R. (2011).
+\newblock An experimental study of information revelation policies in sequential auctions.
+\newblock \emph{Management Science}, 57(4), 667--688.
+
+\bibitem[Coey et~al.(2020)Coey, Larsen, and Platt]{coeylarsenplatt2020}
+Coey, D., Larsen, B.~J. and Platt, B.~C. (2020).
+\newblock Discounts and deadlines in consumer search.
+\newblock \emph{American Economic Review}, 110(12), 3748--3785.
+
+\bibitem[Engelbrecht-Wiggans(1994)]{engelbrecht1994}
+Engelbrecht-Wiggans, R. (1994).
+\newblock Sequential auctions of stochastically equivalent objects.
+\newblock \emph{Economics Letters}, 44(1--2), 87--90.
+
+\bibitem[Hendricks and Sorensen(2018)]{hendrickssorensen2018}
+Hendricks, K. and Sorensen, A. (2018).
+\newblock Dynamics and efficiency in decentralized online auction markets.
+\newblock NBER Working Paper 25002.
+
+\bibitem[Jeitschko(1998)]{jeitschko1998}
+Jeitschko, T.~D. (1998).
+\newblock Learning in sequential auctions.
+\newblock \emph{Southern Economic Journal}, 65(1), 98--112.
+
+\bibitem[Jeitschko(1999)]{jeitschko1999}
+Jeitschko, T.~D. (1999).
+\newblock Equilibrium price paths in sequential auctions with stochastic supply.
+\newblock \emph{Economics Letters}, 64(1), 67--72.
+
+\bibitem[Jofre-Bonet and Pesendorfer(2003)]{jofrebonet2003}
+Jofre-Bonet, M. and Pesendorfer, M. (2003).
+\newblock Estimation of a dynamic auction game.
+\newblock \emph{Econometrica}, 71(5), 1443--1489.
+
+\bibitem[Kittsteiner et~al.(2004)Kittsteiner, Nikutta, and Winter]{kittsteiner2004}
+Kittsteiner, T., Nikutta, J. and Winter, E. (2004).
+\newblock Declining valuations in sequential auctions.
+\newblock \emph{International Journal of Game Theory}, 33(1), 89--106.
+
+\bibitem[Krishna(2010)]{krishna2010}
+Krishna, V. (2010).
+\newblock \emph{Auction Theory}, 2nd edition.
+\newblock Academic Press.
+
+\bibitem[Lavi and Segev(2014)]{lavisegev2014}
+Lavi, R. and Segev, E. (2014).
+\newblock Efficiency levels in sequential auctions with dynamic arrivals.
+\newblock \emph{International Journal of Game Theory}, 43(4), 791--819.
+
+\bibitem[Lippman and McCall(1976)]{lippmanmccall1976}
+Lippman, S.~A. and McCall, J.~J. (1976).
+\newblock The economics of job search: A survey.
+\newblock \emph{Economic Inquiry}, 14(2), 155--189.
+
+\bibitem[McCall(1970)]{mccall1970}
+McCall, J.~J. (1970).
+\newblock Economics of information and job search.
+\newblock \emph{Quarterly Journal of Economics}, 84(1), 113--126.
+
+\bibitem[Milgrom and Weber(2000)]{milgromweber2000}
+Milgrom, P.~R. and Weber, R.~J. (2000).
+\newblock A theory of auctions and competitive bidding, II.
+\newblock In P.~Klemperer (ed.), \emph{The Economic Theory of Auctions}. Edward Elgar.
+
+\bibitem[Rosato(2023)]{rosato2023}
+Rosato, A. (2023).
+\newblock Loss aversion in sequential auctions.
+\newblock \emph{Theoretical Economics}, 18(2), 561--596.
+
+\bibitem[Rothwell and Fu(2026)]{rothwellfu2026}
+Rothwell, K.~D. and Fu, H. (2026).
+\newblock Empirical analysis of proposer-builder separation on Ethereum: Auction dynamics, MEV volatility clustering, and market concentration.
+\newblock Working paper, Stevens Institute of Technology.
+
+\bibitem[Said(2011)]{said2011}
+Said, M. (2011).
+\newblock Sequential auctions with randomly arriving buyers.
+\newblock \emph{Games and Economic Behavior}, 73(1), 236--243.
+
+\bibitem[Said(2012)]{said2012}
+Said, M. (2012).
+\newblock Auctions with dynamic populations: Efficiency and revenue maximization.
+\newblock \emph{Journal of Economic Theory}, 147(6), 2419--2438.
+
+\bibitem[Weber(1983)]{weber1983}
+Weber, R.~J. (1983).
+\newblock Multiple-object auctions.
+\newblock In R.~Engelbrecht-Wiggans, M.~Shubik and R.~Stark (eds.), \emph{Auctions, Bidding, and Contracting: Uses and Theory}. New York University Press.
+
+\bibitem[Xu(2011)]{xu2011}
+Xu, X. (2011).
+\newblock \emph{Three Essays on Auction Theory}.
+\newblock Ph.D.\ dissertation, The Ohio State University.
+
+\bibitem[Zeithammer(2006)]{zeithammer2006}
+Zeithammer, R. (2006).
+\newblock Forward-looking bidding in online auctions.
+\newblock \emph{Journal of Marketing Research}, 43(3), 462--476.
+
+\bibitem[Zeithammer(2007)]{zeithammer2007}
+Zeithammer, R. (2007).
+\newblock Research note---Strategic bid-shading and sequential auctioning with learning from past prices.
+\newblock \emph{Management Science}, 53(9), 1510--1519.
+
+\end{thebibliography}
+
+\end{document}
