@@ -17,16 +17,12 @@ Paper source, figure code, and a script that recomputes every reported number.
 
 ```bash
 python3 -m pip install numpy scipy matplotlib
-python3 check_numbers.py     # prints PASS/FAIL per item, about 15 seconds
+python3 check_numbers.py     # prints PASS/FAIL per item, about a minute and a half
 python3 make_figure.py       # writes fig_band.pdf
 pdflatex rothwell_sequential_auctions.tex && pdflatex rothwell_sequential_auctions.tex
 ```
 
 `check_numbers.py` does not reproduce the best-response grid check described in Section 4.4.
-
-## AI use
-
-See the declaration at the end of the paper.
 
 ## Horizon recursion (Section 4.5)
 
