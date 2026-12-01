@@ -5,7 +5,8 @@
 Written independently of the code that produced the paper's tables.
 Requires numpy and scipy.  Run:  python3 check_numbers.py
 Takes a few minutes.  Prints computed vs. reported values and a PASS/FAIL per item.
-The best-response grid check in Section 4.4 is NOT reproduced here.
+The best-response grid checks are not reproduced here (see check_deviation4.py
+for the four-auction one).
 """
 import warnings
 import numpy as np
@@ -105,6 +106,46 @@ table3 = {0.30: [0.0099, 0.0076, 0.2911, 0.2926, 0.2932],
 for v, want in table3.items():
     b3 = U3(1.0) if v == 1.0 else brentq(lambda b: s3.sol(b)[0] - v, 0.05, U3(1.0), xtol=1e-13)
     check(f"Table 2, v={v}", [V2(v), float(Ts(v)), L3(v), b3, U3(v)], want)
+
+# ---------- any K, any horizon: (n4,n3,n2,n1)=(3,3,3,2) ----------
+# Top-type payoffs are computed from their definition as an expectation over the rival's
+# value (as T_2 above), not from the closed form of Lemma 5, and with a different solver
+# from horizon_solver.py.
+print("\n== K=3 and four auctions (Sections 4.4-4.5) ==")
+def top_payoff(w, n, k, Lf, Uf, Tprev):
+    """T^t_k(w): n fringe bidders now, k long-lived buyers, band [Lf, Uf], T^{t-1}_k = Tprev."""
+    Uw = Uf(w); lo = max(B_LO, 0.05 * Uw)
+    def rhs(b, s):
+        v = s[0]
+        dv = n * v * max(Uf(v) - b, 0.0) / ((k - 1) * b * max(b - Lf(v), 1e-300))
+        return [dv, b**(n + 1) * v**(k - 2) * dv]
+    s = solve_ivp(rhs, [Uw, lo], [w, 0.0], method="Radau", rtol=1e-9, atol=1e-12)
+    I = -s.y[1, -1]                                 # int m^(n+1) v^(k-2) dv(m)
+    return (w * Uw**n - n * Uw**(n + 1) / (n + 1) - (k - 1) * I / ((n + 1) * w**(k - 1))
+            + d * (1 - Uw**n) * Tprev(w))
+
+def spline_of(fn, pts):
+    sp = CubicSpline(np.r_[0.0, pts], np.r_[0.0, [fn(w) for w in pts]])
+    return lambda v: float(sp(min(v, 1.0)))
+
+def top_bid_path(n, k, Lf, Uf, vs):
+    s = solve_ivp(lambda b, y: [n * y[0] * max(Uf(y[0]) - b, 0.0) / ((k - 1) * b * max(b - Lf(y[0]), 1e-300))],
+                  [Uf(1.0), 0.05], [1.0], method="LSODA", rtol=1e-8, atol=1e-11, dense_output=True)
+    return [Uf(1.0) if v == 1.0 else brentq(lambda b: s.sol(b)[0] - v, 0.05, Uf(1.0), xtol=1e-13) for v in vs]
+
+pts = np.concatenate([np.linspace(0.06, 0.94, 45), np.linspace(0.95, 1.0, 11)])
+C = lambda k: (lambda v: v**3 / (k + 2))            # last-auction top-type payoff, n1 = 2
+T22 = lambda v: float(Ts(min(v, 1.0)))
+Uk = lambda Tk: (lambda v: v - d * Tk(v))
+T23 = spline_of(lambda w: top_payoff(w, 3, 3, Uk(C(2)), Uk(C(3)), C(3)), pts)
+check("T_3(1), two auctions, three long-lived buyers", T23(1.0), 0.2492)
+check("beta_3 for K=3 at v=0.3, 0.6, 0.9, 1", top_bid_path(3, 3, Uk(T22), Uk(T23), [0.3, 0.6, 0.9, 1.0]),
+      [0.2940, 0.5457, 0.7158, 0.7757])
+V3 = lambda v: d * V2(v) + (v - d * V2(v))**4 / 4
+T32 = spline_of(lambda w: top_payoff(w, 3, 2, Uk(V2), Uk(T22), T22), pts)
+T33 = spline_of(lambda w: top_payoff(w, 3, 3, Uk(T22), Uk(T23), T23), pts)
+check("top-type payoffs with three auctions left, k=1,2,3", [V3(1.0), T32(1.0), T33(1.0)], [0.3762, 0.3165, 0.2777])
+check("top bid with four auctions, K=2 and K=3", [1 - d * T32(1.0), 1 - d * T33(1.0)], [0.7152, 0.7501])
 
 # ---------- appendix: single-buyer benchmark ----------
 print("\n== Appendix examples ==")
