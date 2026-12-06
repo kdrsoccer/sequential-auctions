@@ -2,7 +2,7 @@
 
 Kyle D. Rothwell
 
-Paper source, figure code, and scripts that recompute the reported numbers. Appendix G of the paper says what each script covers and which three reported computations no script reproduces.
+Paper source, figure code, and scripts that recompute the reported numbers. Appendix G of the paper says what each script covers and which one reported computation no script reproduces.
 
 ## Files
 
@@ -40,7 +40,7 @@ python3 make_figure.py       # writes fig_band.pdf
 pdflatex rothwell_sequential_auctions.tex && pdflatex rothwell_sequential_auctions.tex
 ```
 
-`check_numbers.py` does not reproduce the best-response grid check described in Section 4.4.
+The best-response grid check described in Section 4.4 is reproduced by `check_deviation3.py`, listed below, and not by `check_numbers.py`.
 
 ## Horizon recursion (Section 4.5)
 
@@ -49,5 +49,7 @@ pdflatex rothwell_sequential_auctions.tex && pdflatex rothwell_sequential_auctio
 - `check_ranking_slope.py N`: ranking and slope bounds of Theorem 3 for parameter set N in {0,1,2}; prints four-auction bids. A few minutes each.
 - `check_logF.py`: Lemma 3(ii) for a distribution that is not log-concave.
 - `check_deviation4.py N`: best-response test of the four-auction equilibrium (K = 2) for parameter set N in {0,1,2}. About two minutes each.
+- `check_deviation3.py`: best-response test of the three-auction equilibrium (K = 2) described at the end of Section 4.4, for five parameter sets, and the rejection of the midpoint solution; fails if any gain exceeds 5e-5. About two minutes.
+- `check_lip.py`: range of the inverse-bid ratio across bounds quoted in Section 4.4, for the same five parameter sets; fails if it leaves [0, 1]. About one minute.
 
 `check_numbers.py` also recomputes the K = 3 and four-auction numbers of Sections 4.4-4.5, independently of `horizon_solver.py`.
