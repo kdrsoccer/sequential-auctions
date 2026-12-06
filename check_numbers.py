@@ -52,12 +52,12 @@ for v, want in table1.items():
     check(f"Table 1, v={v}", [L(v)] + [bid(sols[n], v, 1.0) for n in (1, 3, 10)] + [U(v)], want)
 check("beta(1) = U(1)", U(1.0), 0.7750)
 
-print("\n== Proposition 7 approximation (n2=3) ==")
+print("\n== Proposition 6 approximation (n2=3) ==")
 lam0 = (K - 1) / (K - 1 + 3)
 approx = lambda v: v - d * (lam0 * v**3 / 3 + (1 - lam0) * v**3 / 4)
 check("low-type approximation at v=0.3, 0.6", [approx(0.3), approx(0.6)], [0.2934, 0.5474])
 
-print("\n== Proposition 6: (U-beta)^2/(1-v) -> 2*kappa (n2=3) ==")
+print("\n== Proposition 5: (U-beta)^2/(1-v) -> 2*kappa (n2=3) ==")
 kappa = (K - 1) * U(1) * (U(1) - L(1)) / 3
 for e in (1e-3, 1e-4, 1e-5):
     print(f"        1-v={e:g}: ratio {(U(1-e) - bid(sols[3], 1-e, 1.0))**2 / e:.5f}   limit {2*kappa:.5f}")
@@ -79,7 +79,7 @@ check("surplus shortfall vs planner (%)", 100 * (Sp - Se) / Sp, 0.11, tol=6e-3)
 check("share of planner's gain achieved", (Se - St) / (Sp - St), 0.89, tol=6e-3)
 
 # ---------- three auctions: (n3,n2,n1)=(3,3,2) ----------
-print("\n== Table 2 and T_2 slopes ==")
+print("\n== Table 3 and T_2 slopes ==")
 n3 = 3
 V2 = lambda v: d * v**3 / 3 + (v - d * v**3 / 3)**4 / 4
 
@@ -105,7 +105,7 @@ table3 = {0.30: [0.0099, 0.0076, 0.2911, 0.2926, 0.2932],
           1.00: [0.3600, 0.2919, 0.6760, 0.7373, 0.7373]}
 for v, want in table3.items():
     b3 = U3(1.0) if v == 1.0 else brentq(lambda b: s3.sol(b)[0] - v, 0.05, U3(1.0), xtol=1e-13)
-    check(f"Table 2, v={v}", [V2(v), float(Ts(v)), L3(v), b3, U3(v)], want)
+    check(f"Table 3, v={v}", [V2(v), float(Ts(v)), L3(v), b3, U3(v)], want)
 
 # ---------- any K, any horizon: (n4,n3,n2,n1)=(3,3,3,2) ----------
 # Top-type payoffs are computed from their definition as an expectation over the rival's
@@ -157,8 +157,8 @@ def path(ns, delta, v):
     return bids[::-1], V
 b, V3 = path([10, 5, 2], 0.3, 0.9)
 check("Example 1 bids and V_3", b + [V3], [0.8621, 0.8271, 0.9, 0.0557])
-check("Table 3 stationary",   path([4] * 6, 0.95, 0.8)[0],            [0.6376, 0.6528, 0.6726, 0.6993, 0.7377, 0.8])
-check("Table 3 intensifying", path([2, 3, 4, 6, 8, 10], 0.95, 0.8)[0], [0.6554, 0.7120, 0.7571, 0.7799, 0.7926, 0.8])
-check("Table 3 spike",        path([4, 4, 4, 25, 4, 4], 0.95, 0.8)[0], [0.6555, 0.6762, 0.7044, 0.6993, 0.7377, 0.8])
+check("Table 6 stationary",   path([4] * 6, 0.95, 0.8)[0],            [0.6376, 0.6528, 0.6726, 0.6993, 0.7377, 0.8])
+check("Table 6 intensifying", path([2, 3, 4, 6, 8, 10], 0.95, 0.8)[0], [0.6554, 0.7120, 0.7571, 0.7799, 0.7926, 0.8])
+check("Table 6 spike",        path([4, 4, 4, 25, 4, 4], 0.95, 0.8)[0], [0.6555, 0.6762, 0.7044, 0.6993, 0.7377, 0.8])
 
 print("\n" + ("ALL CHECKS PASSED" if not FAILS else f"FAILED: {FAILS}"))
