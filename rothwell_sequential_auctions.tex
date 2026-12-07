@@ -16,7 +16,7 @@
 \newcommand{\E}{\mathbb{E}}
 
 \title{Sequential Second-Price Auctions with Long-Lived Buyers\\ and a Short-Lived Fringe}
-\author{Kyle D. Rothwell}
+\author{Kyle D. Rothwell\\[4pt] {\normalsize Independent researcher, Hoboken, NJ, USA}\\ {\normalsize Corresponding author. Email: \texttt{kdrothwell48@icloud.com}}}
 \date{December 2026}
 
 \begin{document}
@@ -1396,10 +1396,6 @@ The equilibria of the continuation games are the solutions of the same different
 
 The results are specific to that class, to a fixed set of long-lived buyers, and to disclosure of the winning bid. Announcing the winner's type as well is what makes every continuation game one with a known number of buyers; it can be dropped for up to four auctions, and for any horizon with two long-lived buyers: an equilibrium of the same form still exists (its defining equation has a unique solution with three auctions, and with two buyers at any horizon), and bids and outcomes barely move in the examples. Three questions are open: five or more auctions with three or more long-lived buyers when only the winning bid is announced, whether an equilibrium exists when only prices are announced, and what a seller who cannot commit would announce. On the last, the examples of Appendix~\ref{sec:commit} show that she would not report truthfully to buyers who trust her, and that little is lost when nothing is announced.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-
-The research question, the model, the disclosure rules studied and the direction of every extension are the author's, as are a number of the ideas on which the proofs rest. Throughout the project the author worked with Claude (Anthropic), a large language model, as a research assistant: derivations were developed interactively with it, and it drafted proofs and text, wrote the numerical code and assisted with the literature search, under the author's direction. The author re-derived the main results himself, worked through every statement and proof in the paper line by line, and had the reported numbers recomputed with the scripts at \url{https://github.com/kdrsoccer/sequential-auctions}, as described in Appendix~\ref{sec:comp}, which states what each script reproduces and which reported computation no script reproduces. The author takes full responsibility for the content, including any errors. No AI system is listed as an author.
-
 \appendix
 \section{Further Properties of the Single-Buyer Benchmark}\label{sec:limit}
 
@@ -1914,13 +1910,25 @@ Table~\ref{tab:none} compares outcomes. Announcing nothing lowers revenue by $0.
 
 \section{Computation}\label{sec:comp}
 
-The numbers in the tables, the worked examples and the simulations are produced by scripts in the repository named in the declaration above; the file \texttt{README.md} there gives the command and the running time for each. One reported computation is not reproduced by those scripts: the restart of the iteration of Appendix~\ref{sec:commit} from $b_3(v) = 0.8v$.
+The numbers in the tables, the worked examples and the simulations are produced by scripts in the repository at \url{https://github.com/kdrsoccer/sequential-auctions}; the file \texttt{README.md} there gives the command and the running time for each. One reported computation is not reproduced by those scripts: the restart of the iteration of Appendix~\ref{sec:commit} from $b_3(v) = 0.8v$.
 
 \paragraph{Methods.} Equilibrium bids are computed by integrating the inverse of the relevant differential equation from its terminal point toward zero with an implicit solver (Radau or LSODA) at a relative tolerance between $10^{-8}$ and $10^{-10}$. Integration stops at a small positive bid, below which the strategy is extended to the origin by interpolation; this affects only bids below $0.1$. Expectations are computed by Monte Carlo with fixed seeds and the sample sizes stated with each table. Comparisons between rules or strategies use common random numbers, and the standard errors reported for differences are paired; in Table~\ref{tab:disc} they are computed from the dispersion of the mean difference across six seeds. Best-response tests evaluate a buyer's payoff by quadrature on a grid of bids, with continuation play re-optimized where the text says so.
 
 {\sloppy \paragraph{Scripts.} Table~\ref{tab:game} and Figure~\ref{fig:band}: \texttt{check\_numbers.py} and \texttt{make\_figure.py}. Tables~\ref{tab:size} and~\ref{tab:rev} and the price paths of Section~\ref{sec:rev}: \texttt{check\_revenue.py}. Tables~\ref{tab:three} and~\ref{tab:paths}: \texttt{check\_numbers.py}. Table~\ref{tab:disc} and the best-response tests of Section~\ref{sec:bidonly}: \texttt{check\_disclosure.py} and, for a non-uniform distribution, \texttt{check\_disclosure\_F.py}. The four-auction illustration of Section~\ref{sec:k2}: \texttt{check\_horizon\_k2.py}. Section~\ref{sec:priceonly}: \texttt{check\_priceonly.py}. Appendices~\ref{sec:uniq3} to~\ref{sec:four}: \texttt{check\_lowtypes.py}, \texttt{check\_ordered.py} and \texttt{check\_beliefs.py}. Tables~\ref{tab:lies} and~\ref{tab:none}: \texttt{check\_credibility.py}. The horizon recursion of Section~\ref{sec:horizon}: \texttt{horizon\_solver.py}, \texttt{check\_formula.py}, \texttt{check\_logF.py}, \texttt{check\_ranking\_slope.py} and \texttt{check\_deviation4.py}. The best-response test and the inverse-bid ratio of Section~\ref{sec:longer}: \texttt{check\_deviation3.py} and \texttt{check\_lip.py}. Only \texttt{check\_numbers.py}, \texttt{check\_beliefs.py}, \texttt{check\_lowtypes.py}, \texttt{check\_ordered.py}, \texttt{check\_priceonly.py}, \texttt{check\_ranking\_slope.py}, \texttt{check\_deviation3.py} and \texttt{check\_lip.py} contain tests that can fail; the others print the values, which are to be compared with the text by eye. Several scripts share code: four import \texttt{check\_disclosure.py} and four import \texttt{horizon\_solver.py}. The revenue-loss column of Table~\ref{tab:size} is computed from the simulated surplus gap by the identity of Proposition~\ref{prop:reveff}, not from a separate simulation.\par}
 
 \paragraph{What is proved and what is computed.} The following statements rest on computation alone: the size of the inefficiency and of the revenue loss (Tables~\ref{tab:size} and~\ref{tab:rev}); the comparison of disclosure rules (Tables~\ref{tab:disc} and~\ref{tab:none}); the fall in expected prices beyond the case covered by Proposition~\ref{prop:pricepath}; the deviation check of Table~\ref{tab:lies}; the existence of a solution to the equations of Proposition~\ref{prop:none}, and that this solution is an equilibrium; and the scan of condition \eqref{eq:condC} in Section~\ref{sec:priceonly}, which uses the first bid of Theorem~\ref{thm:three} as a stand-in. Every theorem, proposition and lemma is proved. Several are also checked numerically, as the text notes where it applies, but no proof relies on a computation.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+
+No data were used. The code that produces every reported number is available at \url{https://github.com/kdrsoccer/sequential-auctions}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+
+The research question, the model, the disclosure rules studied and the direction of every extension are the author's, as are a number of the ideas on which the proofs rest. Throughout the project the author worked with Claude (Anthropic), a large language model, as a research assistant: derivations were developed interactively with it, and it drafted proofs and text, wrote the numerical code and assisted with the literature search, under the author's direction. The author re-derived the main results himself, worked through every statement and proof in the paper line by line, and had the reported numbers recomputed with the scripts at \url{https://github.com/kdrsoccer/sequential-auctions}, as described in Appendix~\ref{sec:comp}, which states what each script reproduces and which reported computation no script reproduces. The author takes full responsibility for the content, including any errors. No AI system is listed as an author.
 
 \begin{thebibliography}{99}
 
